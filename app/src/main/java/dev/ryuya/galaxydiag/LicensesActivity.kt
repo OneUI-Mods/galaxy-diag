@@ -89,7 +89,7 @@ class LicensesActivity : AppCompatActivity() {
             matching.forEachIndexed { index, item ->
                 if (index > 0) list.addView(ui.divider())
                 val label = item.optString("title", item.getString("id"))
-                val version = item.optString("version")
+                val version = if (item.optString("id") == "project") BuildConfig.VERSION_NAME else item.optString("version")
                 list.addView(
                     ui.row(
                         label,
