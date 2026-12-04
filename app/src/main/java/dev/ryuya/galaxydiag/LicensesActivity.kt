@@ -25,7 +25,7 @@ class LicensesActivity : AppCompatActivity() {
         toolbar.addView(ui.text("Galaxy DIAG", 14f, R.color.muted))
         content.addView(toolbar)
         content.addView(
-            ui.text("ライセンス", 32f, medium = true),
+            ui.text(getString(R.string.licenses), 32f, medium = true).apply { isAccessibilityHeading = true },
             LinearLayout.LayoutParams(-1, -2).apply {
                 topMargin = ui.dp(24)
                 bottomMargin = ui.dp(22)
@@ -55,7 +55,9 @@ class LicensesActivity : AppCompatActivity() {
             }
         searchBox.addView(search)
         content.addView(searchBox)
-        val count = ui.text("", 12f, R.color.muted)
+        val count = ui.text("", 14f, R.color.muted).apply {
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
         content.addView(
             count,
             LinearLayout.LayoutParams(-1, -2).apply {
