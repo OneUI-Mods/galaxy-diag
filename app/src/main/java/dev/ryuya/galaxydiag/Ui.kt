@@ -127,8 +127,8 @@ class Ui(val activity: AppCompatActivity) {
 
     fun section(parent: LinearLayout, title: String) {
         parent.addView(
-            text(title, 13f, R.color.muted, true),
-            LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(28), 0, dp(10)) },
+            text(title, 14f, R.color.brand, true).apply { isAccessibilityHeading = true },
+            LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(24), 0, dp(8)) },
         )
     }
 
@@ -142,8 +142,8 @@ class Ui(val activity: AppCompatActivity) {
     ): LinearLayout {
         val row =
             horizontal().apply {
-                minimumHeight = dp(if (subtitle == null) 64 else 80)
-                setPadding(dp(18), dp(14), dp(18), dp(14))
+                minimumHeight = dp(if (subtitle == null) 56 else 72)
+                setPadding(dp(20), dp(12), dp(16), dp(12))
             }
         val leading = icon(drawable, if (danger) R.color.danger else R.color.muted, 22)
         row.addView(leading)
@@ -151,8 +151,8 @@ class Ui(val activity: AppCompatActivity) {
         labels.addView(text(title, 16f, if (danger) R.color.danger else R.color.ink, true))
         if (subtitle != null)
             labels.addView(
-                text(subtitle, 12f, R.color.muted),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) },
+                text(subtitle, 13f, R.color.muted),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) },
             )
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(trailing ?: icon(R.drawable.ic_chevron, R.color.muted, 18))

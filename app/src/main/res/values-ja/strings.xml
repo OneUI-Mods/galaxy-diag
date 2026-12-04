@@ -1,4 +1,4 @@
 <resources>
-    <string name="device_unsupported">非対応</string>
+    <string name="device_unsupported">この端末には対応していません</string>
     <string name="licenses">ライセンス</string>
 </resources>

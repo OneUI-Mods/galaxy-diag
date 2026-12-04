@@ -10,8 +10,8 @@ android {
         applicationId = "dev.ryuya.galaxydiag"
         minSdk = 37
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.2.6"
+        versionCode = 9
+        versionName = "0.2.7"
     }
     buildFeatures { buildConfig = true }
     buildTypes {

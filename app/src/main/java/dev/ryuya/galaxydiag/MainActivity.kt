@@ -40,17 +40,26 @@ class MainActivity : AppCompatActivity() {
         top.addView(ui.iconButton(R.drawable.ic_info, "アプリについて") { showAbout() })
         content.addView(top)
         content.addView(
-            ui.text("Galaxy DIAG", 36f, medium = true),
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) },
+            ui.text("Galaxy DIAG", 32f, medium = true).apply { isAccessibilityHeading = true },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) },
         )
         if (!DeviceSupport.current) {
             val unavailable = ui.card(R.color.hero)
-            unavailable.addView(
-                ui.text(getString(R.string.device_unsupported), 23f, medium = true).apply {
-                    setPadding(ui.dp(22), ui.dp(22), ui.dp(22), ui.dp(22))
-                    isAccessibilityHeading = true
+            val unsupportedRow =
+                ui.horizontal().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(20)) }
+            unsupportedRow.addView(
+                ui.icon(R.drawable.ic_info, R.color.warning, 40).apply {
+                    setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
+                    background = ui.round(R.color.warning_soft, 12)
                 }
             )
+            unsupportedRow.addView(
+                ui.text(getString(R.string.device_unsupported), 18f, medium = true).apply {
+                    isAccessibilityHeading = true
+                },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(16) },
+            )
+            unavailable.addView(unsupportedRow)
             content.addView(unavailable, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) })
             val licenses = ui.card().apply { addView(licenseRow()) }
             content.addView(licenses, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12) })
@@ -58,15 +67,15 @@ class MainActivity : AppCompatActivity() {
             return
         }
         content.addView(
-            ui.text("モデム測定の接続準備", 15f, R.color.muted),
+            ui.text("モデム測定の接続準備", 14f, R.color.muted),
             LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = ui.dp(10)
-                bottomMargin = ui.dp(28)
+                topMargin = ui.dp(6)
+                bottomMargin = ui.dp(20)
             },
         )
 
         val hero = ui.card(R.color.hero)
-        val body = ui.column().apply { setPadding(ui.dp(22), ui.dp(22), ui.dp(22), ui.dp(16)) }
+        val body = ui.column().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(12)) }
         val stateTop = ui.horizontal()
         val signal =
             ui.icon(R.drawable.ic_signal, R.color.brand, 44).apply {
@@ -76,15 +85,21 @@ class MainActivity : AppCompatActivity() {
         stateTop.addView(signal)
         stateTop.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         badge =
-            ui.text("確認中", 11f, R.color.muted, true).apply {
-                setPadding(ui.dp(10), ui.dp(6), ui.dp(10), ui.dp(6))
+            ui.text("確認中", 12f, R.color.muted, true).apply {
+                setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6))
+                gravity = Gravity.CENTER
+                minHeight = ui.dp(28)
             }
         stateTop.addView(badge)
         body.addView(stateTop)
-        title = ui.text("接続を確認しています", 23f, medium = true)
-        body.addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(22) })
-        detail = ui.text("", 13f, R.color.muted).apply { setLineSpacing(ui.dp(3).toFloat(), 1f) }
-        body.addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(8) })
+        title =
+            ui.text("接続を確認しています", 22f, medium = true).apply {
+                isAccessibilityHeading = true
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+        body.addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
+        detail = ui.text("", 14f, R.color.muted).apply { setLineSpacing(ui.dp(3).toFloat(), 1f) }
+        body.addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         progress =
             LinearProgressIndicator(this).apply {
                 isIndeterminate = true
@@ -98,12 +113,12 @@ class MainActivity : AppCompatActivity() {
             progress,
             LinearLayout.LayoutParams(-1, ui.dp(2)).apply { topMargin = ui.dp(16) },
         )
-        time = ui.text("", 11f, R.color.muted)
+        time = ui.text("", 12f, R.color.muted)
         body.addView(
             time,
             LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = ui.dp(16)
-                bottomMargin = ui.dp(20)
+                topMargin = ui.dp(12)
+                bottomMargin = ui.dp(16)
             },
         )
         val launch = ui.action("NSGを開く", R.drawable.ic_open, true) { operate("enable", true) }
@@ -125,7 +140,7 @@ class MainActivity : AppCompatActivity() {
                         .show()
                 }
                 .apply { visibility = View.GONE }
-        body.addView(errorDetails)
+        body.addView(errorDetails, LinearLayout.LayoutParams(-1, ui.dp(48)))
         hero.addView(body)
         content.addView(hero)
 
@@ -151,9 +166,9 @@ class MainActivity : AppCompatActivity() {
         )
         content.addView(autoCard)
         content.addView(
-            ui.text("アプリを開いたときも自動で適用します。", 12f, R.color.muted),
+            ui.text("アプリを開いたときも自動で適用します。", 13f, R.color.muted),
             LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(ui.dp(6), ui.dp(12), ui.dp(6), 0)
+                setMargins(ui.dp(4), ui.dp(8), ui.dp(4), 0)
             },
         )
 
@@ -206,7 +221,7 @@ class MainActivity : AppCompatActivity() {
                 open -> "NSGを開いて測定を始められます。"
                 closed -> "「NSGを開く」で許可を適用できます。"
                 at > 0 -> "root管理アプリの許可をご確認ください。"
-                else -> "root権限で測定の接続を準備します。"
+                else -> "root権限で測定用の接続を準備します。"
             }
         badge.text =
             when {
