@@ -135,6 +135,11 @@ class MainActivity : AppCompatActivity() {
                         .setMessage(RootRunner.prefs(this).getString("last_message", ""))
                         .setPositiveButton("閉じる", null)
                         .show()
+                        .findViewById<android.widget.TextView>(android.R.id.message)
+                        ?.apply {
+                            setLineSpacing(4 * resources.displayMetrics.density, 1f)
+                            setTextIsSelectable(true)
+                        }
                 }
                 .apply { visibility = View.GONE }
         body.addView(errorDetails, LinearLayout.LayoutParams(-1, ui.dp(48)))
