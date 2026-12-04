@@ -32,11 +32,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = Ui(this)
         val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(28)) }
-        val top = ui.horizontal()
-        top.addView(
-            ui.text("GALAXY TOOLS", 11f, R.color.muted, true).apply { letterSpacing = .15f },
-            LinearLayout.LayoutParams(0, -2, 1f),
-        )
+        val top = ui.horizontal().apply { gravity = android.view.Gravity.CENTER_VERTICAL }
+        top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         top.addView(ui.iconButton(R.drawable.ic_info, "アプリについて") { showAbout() })
         content.addView(top)
         content.addView(

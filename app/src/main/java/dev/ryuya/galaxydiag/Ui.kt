@@ -173,7 +173,21 @@ class Ui(val activity: AppCompatActivity) {
                 isFillViewport = true
                 clipToPadding = false
                 setBackgroundColor(color(R.color.page))
-                addView(content)
+                addView(
+                    content,
+                    android.widget.FrameLayout.LayoutParams(
+                        -1, -2, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL,
+                    ),
+                )
+                addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
+                    val available = right - left - view.paddingLeft - view.paddingRight
+                    val width = if (available > dp(640)) dp(640) else -1
+                    val params = content.layoutParams
+                    if (params.width != width) {
+                        params.width = width
+                        content.requestLayout()
+                    }
+                }
             }
         activity.setContentView(scroll)
         WindowInsetsControllerCompat(activity.window, scroll).apply {
