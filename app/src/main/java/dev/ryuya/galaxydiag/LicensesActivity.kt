@@ -1,5 +1,7 @@
 package dev.ryuya.galaxydiag
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -7,21 +9,21 @@ import android.text.TextWatcher
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import org.json.JSONArray
+import org.json.JSONObject
 
 class LicensesActivity : AppCompatActivity() {
+    private var query = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val ui = Ui(this)
         val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(28)) }
         val toolbar = ui.horizontal()
-        toolbar.addView(ui.iconButton(R.drawable.ic_back, "戻る") { finish() })
+        toolbar.addView(ui.iconButton(R.drawable.ic_back, getString(R.string.license_reader_back)) { finish() })
         toolbar.addView(ui.text("Galaxy DIAG", 14f, R.color.muted))
         content.addView(toolbar)
         content.addView(
@@ -33,7 +35,7 @@ class LicensesActivity : AppCompatActivity() {
         )
         val searchBox =
             TextInputLayout(this).apply {
-                hint = "ライブラリを検索"
+                hint = getString(R.string.license_reader_search)
                 boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
                 boxStrokeWidth = 0
                 boxStrokeWidthFocused = 0
@@ -69,9 +71,7 @@ class LicensesActivity : AppCompatActivity() {
         card.addView(list)
         content.addView(card)
         ui.install(content, ime = true)
-        val data =
-            assets.open("legal/libraries.json").bufferedReader().use { JSONArray(it.readText()) }
-        val entries = (0 until data.length()).map { data.getJSONObject(it) }
+        val entries = readLicenseEntries()
         fun render(query: String) {
             list.removeAllViews()
             val matching = entries.filter { item ->
@@ -79,10 +79,10 @@ class LicensesActivity : AppCompatActivity() {
                     item.optString(it).contains(query, true)
                 }
             }
-            count.text = "${matching.size}件のライブラリ"
+            count.text = resources.getQuantityString(R.plurals.license_reader_count, matching.size, matching.size)
             if (matching.isEmpty())
                 list.addView(
-                    ui.text("一致するライブラリはありません", 14f, R.color.muted).apply {
+                    ui.text(getString(R.string.license_reader_no_results), 14f, R.color.muted).apply {
                         setPadding(ui.dp(20), ui.dp(24), ui.dp(20), ui.dp(24))
                     }
                 )
@@ -99,40 +99,10 @@ class LicensesActivity : AppCompatActivity() {
                         getSystemService(InputMethodManager::class.java)
                             .hideSoftInputFromWindow(search.windowToken, 0)
                         search.clearFocus()
-                        val license =
-                            assets.open(item.getString("asset")).bufferedReader().use {
-                                it.readText()
-                            }
-                        val body =
-                            TextView(this).apply {
-                                text =
-                                    item.getString("id") +
-                                        "\n" +
-                                        version +
-                                        "\n\n" +
-                                        item.optString("notice") +
-                                        "\n\n" +
-                                        license
-                                textSize = 13f
-                                setTextColor(ui.color(R.color.ink))
-                                setLineSpacing(ui.dp(3).toFloat(), 1f)
-                                setPadding(ui.dp(24), ui.dp(16), ui.dp(24), ui.dp(16))
-                                setTextIsSelectable(true)
-                            }
-                        val scroll = ScrollView(this).apply { addView(body) }
-                        val dialog =
-                            MaterialAlertDialogBuilder(this)
-                                .setTitle(label)
-                                .setView(scroll)
-                                .setPositiveButton("閉じる", null)
-                                .create()
-                        dialog.setOnShowListener {
-                            scroll.layoutParams =
-                                scroll.layoutParams.apply {
-                                    height = (resources.displayMetrics.heightPixels * .6f).toInt()
-                                }
-                        }
-                        dialog.show()
+                        startActivity(
+                            Intent(this, LicenseDetailActivity::class.java)
+                                .putExtra(LicenseDetailActivity.ENTRY_ID, item.getString("id")),
+                        )
                     }
                 )
             }
@@ -147,12 +117,24 @@ class LicensesActivity : AppCompatActivity() {
                 ) {}
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    render(s?.toString().orEmpty())
+                    query = s?.toString().orEmpty()
+                    render(query)
                 }
 
                 override fun afterTextChanged(s: Editable?) {}
             }
         )
-        render("")
+        query = savedInstanceState?.getString("licenseQuery").orEmpty()
+        if (query.isEmpty()) render(query) else search.setText(query)
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("licenseQuery", query)
+        super.onSaveInstanceState(outState)
+    }
+}
+
+internal fun Context.readLicenseEntries(): List<JSONObject> {
+    val data = assets.open("legal/libraries.json").bufferedReader().use { JSONArray(it.readText()) }
+    return List(data.length()) { data.getJSONObject(it) }
 }
