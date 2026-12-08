@@ -1,5 +1,7 @@
 # Galaxy DIAG
 
+Installation requires Android 17 (API 37) or later.
+
 [日本語](README.md) · English
 
 A root app that prepares Galaxy modem-measurement connectivity. Opening it sends the DIAG permission request and verifies that the modem endpoint is usable. **Open NSG** launches Network Signal Guru.
@@ -23,9 +25,9 @@ On an unsupported device, the app displays **Unsupported**. OS or modem updates 
 3. Open Galaxy DIAG. Preparation can take more than ten seconds.
 4. When the app reports that the MPSS connection is confirmed, choose **Open NSG**.
 
-After the first successful application, **Apply automatically after startup** becomes enabled. It then applies once after device startup or an app update, with at most two retries for early-startup failures. If Samsung closes access later, reopen the app to reapply it.
+Automatic startup is enabled by default (a saved off choice is preserved). When enabled, it applies once after device startup or an app update, with at most two retries for early-startup failures. If Samsung closes access later, reopen the app to reapply it.
 
-**Revoke permission** closes DIAG and disables automatic startup application. Opening the app again reapplies permission. To keep automatic application disabled, turn the switch off and do not reopen the app.
+**Revoke DIAG permission** closes DIAG and disables automatic startup application. Opening the app again reapplies permission. To keep automatic application disabled, turn the switch off and do not reopen the app.
 
 ## Interface
 
@@ -35,6 +37,6 @@ The connection card shows preparation status and provides **Open NSG**. Reapply/
 
 There is no resident service, periodic monitoring, or app-specific network communication. Root helpers run only during operations and exit afterward. DIAG permission and NSG's own measurement/logging are separate; stop NSG when finished. Long-term battery use with DIAG enabled has not been measured.
 
-Licenses are searchable in the app. The project uses the [MIT License](LICENSE). Development, signing, and validation are in the [developer guide (Japanese)](docs/DEVELOPMENT.md).
+Licenses are searchable in the app. The project uses the [MIT License](LICENSE). Development, signing, and validation are in the [developer guide (Japanese)](docs/DEVELOPMENT.md); firmware-based behavior analysis is in the [DIAG comparison analysis (Japanese)](docs/qualcomm-diag-firmware-comparison.md).
 
 [Build environment / ビルド環境](docs/build-environment.md)
