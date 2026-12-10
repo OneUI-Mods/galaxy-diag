@@ -10,14 +10,45 @@ android {
         applicationId = "dev.ryuya.galaxydiag"
         minSdk = 37
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.2.10"
+        versionCode = 13
+        versionName = "0.2.11"
+    }
+    androidResources {
+        // 対応ロケール（英語・日本語）のみを APK に収録する
+        localeFilters += listOf("en", "ja")
+    }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
     buildFeatures { buildConfig = true }
     buildTypes {
         release {
             isDebuggable = false
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            vcsInfo { include = false }
+        }
+    }
+    packaging {
+        resources {
+            // 実行時に不要なメタファイルのみ除外（assets/ および META-INF/services/ は保持）
+            excludes +=
+                listOf(
+                    "DebugProbesKt.bin",
+                    "kotlin/**",
+                    "META-INF/*.version",
+                    "META-INF/androidx/**",
+                    "META-INF/LICENSE*",
+                    "META-INF/NOTICE*",
+                    "META-INF/*.kotlin_module",
+                    "META-INF/AL2.0",
+                    "META-INF/LGPL2.1",
+                )
         }
     }
     compileOptions {
