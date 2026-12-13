@@ -24,7 +24,7 @@ class LicensesActivity : AppCompatActivity() {
         val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(28)) }
         val toolbar = ui.horizontal()
         toolbar.addView(ui.iconButton(R.drawable.ic_back, getString(R.string.license_reader_back)) { finish() })
-        toolbar.addView(ui.text("Galaxy DIAG", 14f, R.color.muted))
+        toolbar.addView(ui.text("Galaxy DIAG", 14f, ui.onSurfaceVariant))
         content.addView(toolbar)
         content.addView(
             ui.text(getString(R.string.licenses), 32f, medium = true).apply { isAccessibilityHeading = true },
@@ -39,7 +39,7 @@ class LicensesActivity : AppCompatActivity() {
                 boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
                 boxStrokeWidth = 0
                 boxStrokeWidthFocused = 0
-                setBoxBackgroundColorResource(R.color.surface)
+                boxBackgroundColor = ui.surfaceContainerLow
                 setBoxCornerRadii(
                     ui.dp(16).toFloat(),
                     ui.dp(16).toFloat(),
@@ -57,7 +57,7 @@ class LicensesActivity : AppCompatActivity() {
             }
         searchBox.addView(search)
         content.addView(searchBox)
-        val count = ui.text("", 14f, R.color.muted).apply {
+        val count = ui.text("", 14f, ui.onSurfaceVariant).apply {
             accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         content.addView(
@@ -82,7 +82,7 @@ class LicensesActivity : AppCompatActivity() {
             count.text = resources.getQuantityString(R.plurals.license_reader_count, matching.size, matching.size)
             if (matching.isEmpty())
                 list.addView(
-                    ui.text(getString(R.string.license_reader_no_results), 14f, R.color.muted).apply {
+                    ui.text(getString(R.string.license_reader_no_results), 14f, ui.onSurfaceVariant).apply {
                         setPadding(ui.dp(20), ui.dp(24), ui.dp(20), ui.dp(24))
                     }
                 )

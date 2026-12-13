@@ -41,17 +41,17 @@ class MainActivity : AppCompatActivity() {
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) },
         )
         if (!DeviceSupport.current) {
-            val unavailable = ui.card(R.color.hero)
+            val unavailable = ui.card(ui.primaryContainer)
             val unsupportedRow =
                 ui.horizontal().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(20)) }
             unsupportedRow.addView(
-                ui.icon(R.drawable.ic_info, R.color.warning, 40).apply {
+                ui.icon(R.drawable.ic_info, getColor(R.color.warning), 40).apply {
                     setPadding(ui.dp(8), ui.dp(8), ui.dp(8), ui.dp(8))
-                    background = ui.round(R.color.warning_soft, 12)
+                    background = ui.round(getColor(R.color.warning_soft), 12)
                 }
             )
             unsupportedRow.addView(
-                ui.text(getString(R.string.device_unsupported), 18f, medium = true).apply {
+                ui.text(getString(R.string.device_unsupported), 18f, ui.onPrimaryContainer, true).apply {
                     isAccessibilityHeading = true
                 },
                 LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(16) },
@@ -64,25 +64,25 @@ class MainActivity : AppCompatActivity() {
             return
         }
         content.addView(
-            ui.text("モデム測定の接続準備", 14f, R.color.muted),
+            ui.text("モデム測定の接続準備", 14f, ui.onSurfaceVariant),
             LinearLayout.LayoutParams(-1, -2).apply {
                 topMargin = ui.dp(6)
                 bottomMargin = ui.dp(20)
             },
         )
 
-        val hero = ui.card(R.color.hero)
+        val hero = ui.card(ui.primaryContainer)
         val body = ui.column().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(12)) }
         val stateTop = ui.horizontal()
         val signal =
-            ui.icon(R.drawable.ic_signal, R.color.brand, 44).apply {
+            ui.icon(R.drawable.ic_signal, ui.onPrimary, 44).apply {
                 setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10))
-                background = ui.round(R.color.brand_soft, 14)
+                background = ui.round(ui.primary, 14)
             }
         stateTop.addView(signal)
         stateTop.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         badge =
-            ui.text("確認中", 12f, R.color.muted, true).apply {
+            ui.text("確認中", 12f, ui.onPrimaryContainer, true).apply {
                 setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6))
                 gravity = Gravity.CENTER
                 minHeight = ui.dp(28)
@@ -90,18 +90,18 @@ class MainActivity : AppCompatActivity() {
         stateTop.addView(badge)
         body.addView(stateTop)
         title =
-            ui.text("接続を確認しています", 22f, medium = true).apply {
+            ui.text("接続を確認しています", 22f, ui.onPrimaryContainer, true).apply {
                 isAccessibilityHeading = true
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
         body.addView(title, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(18) })
-        detail = ui.text("", 14f, R.color.muted).apply { setLineSpacing(ui.dp(3).toFloat(), 1f) }
+        detail = ui.text("", 14f, ui.onPrimaryContainer).apply { setLineSpacing(ui.dp(3).toFloat(), 1f) }
         body.addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         progress =
             LinearProgressIndicator(this).apply {
                 isIndeterminate = true
-                setIndicatorColor(ui.color(R.color.brand))
-                trackColor = ui.color(R.color.divider)
+                setIndicatorColor(ui.primary)
+                trackColor = ui.outlineVariant
                 trackThickness = ui.dp(2)
                 trackCornerRadius = ui.dp(1)
                 visibility = View.GONE
@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
             progress,
             LinearLayout.LayoutParams(-1, ui.dp(2)).apply { topMargin = ui.dp(16) },
         )
-        time = ui.text("", 12f, R.color.muted)
+        time = ui.text("", 12f, ui.onPrimaryContainer)
         body.addView(
             time,
             LinearLayout.LayoutParams(-1, -2).apply {
@@ -122,14 +122,18 @@ class MainActivity : AppCompatActivity() {
         actions.add(launch)
         body.addView(launch, LinearLayout.LayoutParams(-1, ui.dp(56)))
         val secondary = ui.horizontal()
-        val reapply = ui.action("再適用", R.drawable.ic_refresh) { operate("enable") }
-        val check = ui.action("状態を確認", R.drawable.ic_check) { operate("status") }
+        val reapply = ui.action("再適用", R.drawable.ic_refresh, textColor = ui.onPrimaryContainer) {
+            operate("enable")
+        }
+        val check = ui.action("状態を確認", R.drawable.ic_check, textColor = ui.onPrimaryContainer) {
+            operate("status")
+        }
         actions.addAll(listOf(reapply, check))
         secondary.addView(reapply, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         secondary.addView(check, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         body.addView(secondary, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         errorDetails =
-            ui.action("詳細を見る", R.drawable.ic_info) {
+            ui.action("詳細を見る", R.drawable.ic_info, textColor = ui.onPrimaryContainer) {
                     MaterialAlertDialogBuilder(this)
                         .setTitle("接続の詳細")
                         .setMessage(RootRunner.prefs(this).getString("last_message", ""))
@@ -168,7 +172,7 @@ class MainActivity : AppCompatActivity() {
         )
         content.addView(autoCard)
         content.addView(
-            ui.text("アプリを開いたときも自動で適用します。", 13f, R.color.muted),
+            ui.text("アプリを開いたときも自動で適用します。", 13f, ui.onSurfaceVariant),
             LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(ui.dp(4), ui.dp(8), ui.dp(4), 0)
             },
@@ -185,7 +189,7 @@ class MainActivity : AppCompatActivity() {
         otherCard.addView(other)
         content.addView(otherCard)
         content.addView(
-            ui.text("Galaxy DIAG  ·  ${BuildConfig.VERSION_NAME}", 11f, R.color.muted).apply {
+            ui.text("Galaxy DIAG  ·  ${BuildConfig.VERSION_NAME}", 11f, ui.onSurfaceVariant).apply {
                 gravity = Gravity.CENTER
             },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) },
@@ -231,12 +235,20 @@ class MainActivity : AppCompatActivity() {
                 closed -> "OFF"
                 else -> "要確認"
             }
-        val tone = if (open) R.color.success else if (closed) R.color.muted else R.color.warning
-        badge.setTextColor(ui.color(tone))
+        badge.setTextColor(
+            when {
+                open -> getColor(R.color.success)
+                closed -> ui.onSurfaceVariant
+                else -> getColor(R.color.warning)
+            }
+        )
         badge.background =
             ui.round(
-                if (open) R.color.success_soft
-                else if (closed) R.color.icon_bg else R.color.warning_soft,
+                when {
+                    open -> getColor(R.color.success_soft)
+                    closed -> ui.surfaceContainerHighest
+                    else -> getColor(R.color.warning_soft)
+                },
                 20,
             )
         time.text =
@@ -295,8 +307,8 @@ class MainActivity : AppCompatActivity() {
         title.text = if (operation == "disable") "接続を解除しています" else "接続を準備しています"
         detail.text = "数秒かかる場合があります。"
         badge.text = "処理中"
-        badge.setTextColor(ui.color(R.color.brand))
-        badge.background = ui.round(R.color.brand_soft, 20)
+        badge.setTextColor(ui.onPrimary)
+        badge.background = ui.round(ui.primary, 20)
         progress.visibility = View.VISIBLE
         errorDetails.visibility = View.GONE
         actions.forEach { it.isEnabled = false }

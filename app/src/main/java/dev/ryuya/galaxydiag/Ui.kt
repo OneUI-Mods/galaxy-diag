@@ -9,20 +9,36 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.annotation.ColorInt
+import androidx.appcompat.R as AppCompatR
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 
-/** Shared, resource-backed surfaces for both day and night modes. */
+/** 画面ごとに壁紙色と明暗設定を反映した色を取得する。 */
 class Ui(val activity: AppCompatActivity) {
     fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
 
-    fun color(id: Int) = ContextCompat.getColor(activity, id)
+    private fun themeColor(attr: Int) = MaterialColors.getColor(activity, attr, "GalaxyDiag")
+
+    val primary = themeColor(AppCompatR.attr.colorPrimary)
+    val onPrimary = themeColor(MaterialR.attr.colorOnPrimary)
+    val primaryContainer = themeColor(MaterialR.attr.colorPrimaryContainer)
+    val onPrimaryContainer = themeColor(MaterialR.attr.colorOnPrimaryContainer)
+    private val surface = themeColor(MaterialR.attr.colorSurface)
+    val surfaceContainerLow = themeColor(MaterialR.attr.colorSurfaceContainerLow)
+    val surfaceContainerHighest = themeColor(MaterialR.attr.colorSurfaceContainerHighest)
+    private val onSurface = themeColor(MaterialR.attr.colorOnSurface)
+    val onSurfaceVariant = themeColor(MaterialR.attr.colorOnSurfaceVariant)
+    val outlineVariant = themeColor(MaterialR.attr.colorOutlineVariant)
+    private val errorColor = themeColor(AppCompatR.attr.colorError)
 
     fun column() = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
 
@@ -32,25 +48,25 @@ class Ui(val activity: AppCompatActivity) {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-    fun text(value: String, size: Float, tone: Int = R.color.ink, medium: Boolean = false) =
+    fun text(value: String, size: Float, @ColorInt tone: Int = onSurface, medium: Boolean = false) =
         TextView(activity).apply {
             text = value
             textSize = size
-            setTextColor(color(tone))
+            setTextColor(tone)
             includeFontPadding = false
             if (medium) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
 
-    fun round(tone: Int, radius: Int) =
+    fun round(@ColorInt tone: Int, radius: Int) =
         GradientDrawable().apply {
-            setColor(color(tone))
+            setColor(tone)
             cornerRadius = dp(radius).toFloat()
         }
 
-    fun icon(drawable: Int, tone: Int = R.color.muted, size: Int = 24) =
+    fun icon(drawable: Int, @ColorInt tone: Int = onSurfaceVariant, size: Int = 24) =
         ImageView(activity).apply {
             setImageResource(drawable)
-            imageTintList = ColorStateList.valueOf(color(tone))
+            imageTintList = ColorStateList.valueOf(tone)
             layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
@@ -60,7 +76,7 @@ class Ui(val activity: AppCompatActivity) {
             icon = ContextCompat.getDrawable(activity, drawable)
             iconSize = dp(22)
             iconPadding = 0
-            iconTint = ColorStateList.valueOf(color(R.color.muted))
+            iconTint = ColorStateList.valueOf(onSurfaceVariant)
             contentDescription = label
             setPadding(0, 0, 0, 0)
             minWidth = 0
@@ -75,7 +91,13 @@ class Ui(val activity: AppCompatActivity) {
             setOnClickListener { action() }
         }
 
-    fun action(label: String, drawable: Int, filled: Boolean = false, action: () -> Unit) =
+    fun action(
+        label: String,
+        drawable: Int,
+        filled: Boolean = false,
+        @ColorInt textColor: Int = if (filled) onPrimary else primary,
+        action: () -> Unit,
+    ) =
         MaterialButton(activity).apply {
             text = label
             textSize = if (filled) 16f else 14f
@@ -93,31 +115,30 @@ class Ui(val activity: AppCompatActivity) {
                 if (filled)
                     ColorStateList(
                         arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()),
-                        intArrayOf(color(R.color.primary), color(R.color.primary_disabled)),
+                        intArrayOf(primary, surfaceContainerHighest),
                     )
                 else ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
-            val ink = if (filled) R.color.on_primary else R.color.brand
             val tones =
                 ColorStateList(
                     arrayOf(intArrayOf(android.R.attr.state_enabled), intArrayOf()),
-                    intArrayOf(color(ink), color(R.color.muted)),
+                    intArrayOf(textColor, onSurfaceVariant),
                 )
             setTextColor(tones)
             iconTint = tones
             setOnClickListener { action() }
         }
 
-    fun card(tone: Int = R.color.surface) =
+    fun card(@ColorInt tone: Int = surfaceContainerLow) =
         MaterialCardView(activity).apply {
             radius = dp(24).toFloat()
             cardElevation = 0f
             strokeWidth = 0
-            setCardBackgroundColor(color(tone))
+            setCardBackgroundColor(tone)
         }
 
     fun divider() =
         View(activity).apply {
-            setBackgroundColor(color(R.color.divider))
+            setBackgroundColor(outlineVariant)
             layoutParams =
                 LinearLayout.LayoutParams(-1, dp(1)).apply {
                     marginStart = dp(64)
@@ -127,7 +148,7 @@ class Ui(val activity: AppCompatActivity) {
 
     fun section(parent: LinearLayout, title: String) {
         parent.addView(
-            text(title, 14f, R.color.brand, true).apply { isAccessibilityHeading = true },
+            text(title, 14f, primary, true).apply { isAccessibilityHeading = true },
             LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(4), dp(24), 0, dp(8)) },
         )
     }
@@ -145,17 +166,17 @@ class Ui(val activity: AppCompatActivity) {
                 minimumHeight = dp(if (subtitle == null) 56 else 72)
                 setPadding(dp(20), dp(12), dp(16), dp(12))
             }
-        val leading = icon(drawable, if (danger) R.color.danger else R.color.muted, 22)
+        val leading = icon(drawable, if (danger) errorColor else onSurfaceVariant, 22)
         row.addView(leading)
         val labels = column().apply { setPadding(dp(16), 0, dp(12), 0) }
-        labels.addView(text(title, 16f, if (danger) R.color.danger else R.color.ink, true))
+        labels.addView(text(title, 16f, if (danger) errorColor else onSurface, true))
         if (subtitle != null)
             labels.addView(
-                text(subtitle, 13f, R.color.muted),
+                text(subtitle, 13f, onSurfaceVariant),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) },
             )
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(trailing ?: icon(R.drawable.ic_chevron, R.color.muted, 18))
+        row.addView(trailing ?: icon(R.drawable.ic_chevron, onSurfaceVariant, 18))
         if (onClick != null) {
             val ripple = android.util.TypedValue()
             activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
@@ -172,7 +193,7 @@ class Ui(val activity: AppCompatActivity) {
             ScrollView(activity).apply {
                 isFillViewport = true
                 clipToPadding = false
-                setBackgroundColor(color(R.color.page))
+                setBackgroundColor(surface)
                 addView(
                     content,
                     android.widget.FrameLayout.LayoutParams(
@@ -191,7 +212,7 @@ class Ui(val activity: AppCompatActivity) {
             }
         activity.setContentView(scroll)
         WindowInsetsControllerCompat(activity.window, scroll).apply {
-            val light = ColorUtils.calculateLuminance(color(R.color.page)) > .5
+            val light = ColorUtils.calculateLuminance(surface) > .5
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light
         }
