@@ -4,6 +4,6 @@
     <string name="license_reader_no_results">一致するライブラリはありません</string>
     <string name="license_reader_error">ライセンスを読み込めませんでした。</string>
     <plurals name="license_reader_count">
-        <item quantity="other">%d件のライブラリ</item>
+        <item quantity="other">検索結果 %d 件</item>
     </plurals>
 </resources>

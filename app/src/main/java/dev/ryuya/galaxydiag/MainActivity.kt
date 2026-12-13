@@ -276,6 +276,7 @@ class MainActivity : AppCompatActivity() {
         val current = RootRunner.prefs(this).getInt("appearance_mode", -1)
         MaterialAlertDialogBuilder(this)
             .setTitle("外観")
+            .setView(materialYouCard())
             .setSingleChoiceItems(
                 arrayOf("端末の設定に従う", "ライト", "ダーク"),
                 values.indexOf(current).coerceAtLeast(0),

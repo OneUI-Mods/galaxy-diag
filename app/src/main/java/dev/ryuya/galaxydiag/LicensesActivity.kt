@@ -1,140 +1,294 @@
 package dev.ryuya.galaxydiag
 
-import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.Editable
 import android.text.InputType
-import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.LinearLayout.LayoutParams
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat.Type
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.R as M
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.textview.MaterialTextView
+import java.io.IOException
+import kotlin.math.roundToInt
 import org.json.JSONArray
-import org.json.JSONObject
+import org.json.JSONException
 
 class LicensesActivity : AppCompatActivity() {
-    private var query = ""
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ui = Ui(this)
-        val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(28)) }
-        val toolbar = ui.horizontal()
-        toolbar.addView(ui.iconButton(R.drawable.ic_back, getString(R.string.license_reader_back)) { finish() })
-        toolbar.addView(ui.text("Galaxy DIAG", 14f, ui.onSurfaceVariant))
-        content.addView(toolbar)
-        content.addView(
-            ui.text(getString(R.string.licenses), 32f, medium = true).apply { isAccessibilityHeading = true },
-            LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = ui.dp(24)
-                bottomMargin = ui.dp(22)
-            },
-        )
-        val searchBox =
-            TextInputLayout(this).apply {
-                hint = getString(R.string.license_reader_search)
-                boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
-                boxStrokeWidth = 0
-                boxStrokeWidthFocused = 0
-                boxBackgroundColor = ui.surfaceContainerLow
-                setBoxCornerRadii(
-                    ui.dp(16).toFloat(),
-                    ui.dp(16).toFloat(),
-                    ui.dp(16).toFloat(),
-                    ui.dp(16).toFloat(),
-                )
-                setStartIconDrawable(R.drawable.ic_search)
-                endIconMode = TextInputLayout.END_ICON_CLEAR_TEXT
-            }
-        val search =
-            TextInputEditText(searchBox.context).apply {
-                setSingleLine()
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER
-                imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-            }
-        searchBox.addView(search)
-        content.addView(searchBox)
-        val count = ui.text("", 14f, ui.onSurfaceVariant).apply {
-            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        content.addView(
-            count,
-            LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(ui.dp(4), ui.dp(18), 0, ui.dp(10))
-            },
-        )
-        val list = ui.column()
-        val card = ui.card()
-        card.addView(list)
-        content.addView(card)
-        ui.install(content, ime = true)
-        val entries = readLicenseEntries()
-        fun render(query: String) {
-            list.removeAllViews()
-            val matching = entries.filter { item ->
-                listOf("id", "title", "version", "license").any {
-                    item.optString(it).contains(query, true)
-                }
-            }
-            count.text = resources.getQuantityString(R.plurals.license_reader_count, matching.size, matching.size)
-            if (matching.isEmpty())
-                list.addView(
-                    ui.text(getString(R.string.license_reader_no_results), 14f, ui.onSurfaceVariant).apply {
-                        setPadding(ui.dp(20), ui.dp(24), ui.dp(20), ui.dp(24))
-                    }
-                )
-            matching.forEachIndexed { index, item ->
-                if (index > 0) list.addView(ui.divider())
-                val label = item.optString("title", item.getString("id"))
-                val version = if (item.optString("id") == "project") BuildConfig.VERSION_NAME else item.optString("version")
-                list.addView(
-                    ui.row(
-                        label,
-                        "$version  ·  ${item.getString("license")}",
-                        R.drawable.ic_document,
-                    ) {
-                        getSystemService(InputMethodManager::class.java)
-                            .hideSoftInputFromWindow(search.windowToken, 0)
-                        search.clearFocus()
-                        startActivity(
-                            Intent(this, LicenseDetailActivity::class.java)
-                                .putExtra(LicenseDetailActivity.ENTRY_ID, item.getString("id")),
-                        )
-                    }
-                )
-            }
-        }
-        search.addTextChangedListener(
-            object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {}
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    query = s?.toString().orEmpty()
-                    render(query)
-                }
-
-                override fun afterTextChanged(s: Editable?) {}
-            }
-        )
-        query = savedInstanceState?.getString("licenseQuery").orEmpty()
-        if (query.isEmpty()) render(query) else search.setText(query)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString("licenseQuery", query)
-        super.onSaveInstanceState(outState)
+        LicensePage(this, detail = false).showCatalog()
     }
 }
 
-internal fun Context.readLicenseEntries(): List<JSONObject> {
-    val data = assets.open("legal/libraries.json").bufferedReader().use { JSONArray(it.readText()) }
-    return List(data.length()) { data.getJSONObject(it) }
+internal data class LicenseEntry(
+    val id: String,
+    val title: String,
+    val license: String,
+    val asset: String,
+    val version: String = "",
+    val notice: String = "",
+    val reference: Boolean = false,
+)
+
+internal class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
+    val toolbar = MaterialToolbar(activity)
+    val content = column()
+    val entries = try {
+        readEntries()
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: JSONException) {
+        emptyList()
+    }
+
+    init {
+        val window = activity.window
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val surface = color(M.attr.colorSurface)
+        val frame = FrameLayout(activity).apply { setBackgroundColor(surface) }
+        val root = object : LinearLayout(activity) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val width = minOf(MeasureSpec.getSize(widthMeasureSpec), dp(720))
+                super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
+            }
+        }
+        root.orientation = LinearLayout.VERTICAL
+        toolbar.setBackgroundColor(surface)
+        toolbar.setTitleTextColor(color(M.attr.colorOnSurface))
+        toolbar.setNavigationIcon(R.drawable.ic_back)
+        toolbar.setNavigationIconTint(color(M.attr.colorOnSurface))
+        toolbar.setNavigationContentDescription(R.string.license_reader_back)
+        toolbar.setNavigationOnClickListener { activity.finish() }
+        toolbar.setTitle(R.string.licenses)
+        root.addView(toolbar, LayoutParams(-1, -2))
+        val scroll = ScrollView(activity)
+        scroll.id = if (detail) R.id.license_details_scroll else R.id.license_list
+        content.setPadding(dp(16), dp(8), dp(16), dp(28))
+        scroll.addView(content)
+        root.addView(scroll, LayoutParams(-1, 0, 1f))
+        frame.addView(root, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER_HORIZONTAL))
+        activity.setContentView(frame)
+        WindowCompat.getInsetsController(window, frame).apply {
+            val light = ColorUtils.calculateLuminance(surface) > 0.5
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
+            val bars = insets.getInsets(Type.systemBars() or Type.displayCutout() or Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(frame)
+    }
+
+    fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
+
+    fun color(attr: Int) = MaterialColors.getColor(activity, attr, "Licenses")
+
+    fun column() = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+
+    fun label(value: String, style: Int, tone: Int = M.attr.colorOnSurfaceVariant) =
+        MaterialTextView(activity).apply {
+            setTextAppearance(style)
+            setTextColor(color(tone))
+            text = value
+        }
+
+    fun card(child: View, reader: Boolean = false) = MaterialCardView(activity).apply {
+        radius = dp(if (reader) 16 else 20).toFloat()
+        cardElevation = 0f
+        strokeWidth = if (reader) dp(1) else 0
+        strokeColor = color(M.attr.colorOutlineVariant)
+        setCardBackgroundColor(color(if (reader) M.attr.colorSurfaceContainerLowest else M.attr.colorSurfaceContainerLow))
+        addView(child)
+    }
+
+    fun metadata(item: LicenseEntry, detail: Boolean) = LinearLayout(activity).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        val badge = label(
+            item.license,
+            M.style.TextAppearance_Material3_LabelSmall,
+            if (detail) M.attr.colorOnPrimaryContainer else M.attr.colorOnSecondaryContainer,
+        ).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat()
+                setColor(color(if (detail) M.attr.colorPrimaryContainer else M.attr.colorSecondaryContainer))
+            }
+            setPadding(dp(8), dp(2), dp(8), dp(2))
+        }
+        addView(badge, LayoutParams(-2, -2))
+        if (item.version.isNotBlank()) {
+            val version = label(item.version, M.style.TextAppearance_Material3_BodySmall)
+            addView(version, LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
+            if (item.license.length > 16 || resources.configuration.fontScale > 1.4f) {
+                orientation = LinearLayout.VERTICAL
+                version.layoutParams = LayoutParams(-2, -2).apply { topMargin = dp(4) }
+            }
+        }
+    }
+
+    fun error() = label(activity.getString(R.string.license_reader_error), M.style.TextAppearance_Material3_BodyMedium)
+
+    fun read(path: String) = activity.assets.open(path).bufferedReader().use { it.readText() }
+
+    private fun readEntries(): List<LicenseEntry> {
+        val data = JSONArray(read("legal/libraries.json"))
+        return List(data.length()) { index ->
+            val item = data.getJSONObject(index)
+            val id = item.getString("id")
+            LicenseEntry(
+                id = id,
+                title = when (id) {
+                    "project" -> activity.getString(R.string.app_name)
+                    else -> item.getString("title")
+                },
+                license = item.getString("license"),
+                asset = item.getString("asset"),
+                version = if (id == "project") BuildConfig.VERSION_NAME else item.optString("version"),
+                notice = item.optString("notice"),
+                reference = item.optBoolean("reference"),
+            )
+        }
+    }
+}
+
+private fun LicensePage.showCatalog() {
+    if (entries.isEmpty()) {
+        content.addView(error())
+        return
+    }
+    val summary = label(
+        activity.getString(R.string.license_summary, entries.size),
+        M.style.TextAppearance_Material3_BodyMedium,
+    )
+    content.addView(summary, LayoutParams(-1, -2).apply { setMargins(dp(8), dp(4), dp(8), dp(12)) })
+    summary.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    val search = if (entries.size >= 4) searchField() else null
+    val (project, libraries) = entries.partition { it.id == "project" }
+    val groups = listOf(
+        section(R.string.license_app_section, project),
+        section(R.string.license_libraries_section, libraries),
+    )
+    val empty = label(activity.getString(R.string.license_reader_no_results), M.style.TextAppearance_Material3_BodyMedium)
+    empty.gravity = Gravity.CENTER
+    empty.isVisible = false
+    content.addView(empty, LayoutParams(-1, -2).apply { topMargin = dp(40) })
+    search?.doAfterTextChanged { input ->
+        val query = input.toString().trim()
+        val count = groups.sumOf { filter -> filter(query) }
+        empty.isVisible = count == 0
+        summary.text = if (query.isEmpty()) {
+            activity.getString(R.string.license_summary, entries.size)
+        } else {
+            activity.resources.getQuantityString(R.plurals.license_reader_count, count, count)
+        }
+    }
+}
+
+private fun LicensePage.searchField(): TextInputEditText {
+    val field = TextInputLayout(activity).apply {
+        hint = activity.getString(R.string.license_reader_search)
+        boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_FILLED
+        boxStrokeWidth = 0
+        boxStrokeWidthFocused = 0
+        boxBackgroundColor = color(M.attr.colorSurfaceContainerHigh)
+        val radius = dp(28).toFloat()
+        setBoxCornerRadii(radius, radius, radius, radius)
+        setStartIconDrawable(R.drawable.ic_search)
+        endIconMode = TextInputLayout.END_ICON_CLEAR_TEXT
+    }
+    val input = TextInputEditText(field.context).apply {
+        id = R.id.license_search
+        setSingleLine()
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER
+        imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+    }
+    field.addView(input, LayoutParams(-1, -2))
+    content.addView(field)
+    return input
+}
+
+private fun LicensePage.section(title: Int, items: List<LicenseEntry>): (String) -> Int {
+    val heading = label(
+        activity.getString(title),
+        M.style.TextAppearance_Material3_TitleSmall,
+        androidx.appcompat.R.attr.colorPrimary,
+    )
+    heading.isAccessibilityHeading = true
+    content.addView(heading, LayoutParams(-1, -2).apply { setMargins(dp(16), dp(16), dp(16), dp(8)) })
+    val list = column()
+    val group = card(list)
+    content.addView(group)
+    val rows = items.mapIndexed { index, item ->
+        val divider = MaterialDivider(activity).apply {
+            dividerInsetStart = dp(16)
+            dividerInsetEnd = dp(16)
+            isVisible = index > 0
+        }
+        list.addView(divider, LayoutParams(-1, -2))
+        val row = libraryRow(item)
+        list.addView(row)
+        Triple(item, divider, row)
+    }
+    // 入力のたびにカードを作り直さず、先頭の表示項目の区切り線だけを隠す。
+    return { query ->
+        var count = 0
+        for ((item, divider, row) in rows) {
+            val matches = listOf(item.title, item.id, item.license, item.version).any { it.contains(query, true) }
+            row.isVisible = matches
+            divider.isVisible = matches && count > 0
+            if (matches) count++
+        }
+        heading.isVisible = count > 0
+        group.isVisible = count > 0
+        count
+    }
+}
+
+private fun LicensePage.libraryRow(item: LicenseEntry) = LinearLayout(activity).apply {
+    minimumHeight = dp(64)
+    gravity = Gravity.CENTER_VERTICAL
+    setPadding(dp(16), dp(12), dp(16), dp(12))
+    val ripple = TypedValue()
+    activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+    setBackgroundResource(ripple.resourceId)
+    val labels = column()
+    labels.addView(label(item.title, M.style.TextAppearance_Material3_TitleMedium, M.attr.colorOnSurface))
+    labels.addView(metadata(item, false), LayoutParams(-1, -2).apply { topMargin = dp(4) })
+    if (item.reference) {
+        labels.addView(label(activity.getString(R.string.legal_reference_only), M.style.TextAppearance_Material3_BodySmall))
+    }
+    addView(labels, LayoutParams(0, -2, 1f))
+    addView(ImageView(activity).apply {
+        setImageResource(R.drawable.ic_chevron)
+        imageTintList = ColorStateList.valueOf(color(M.attr.colorOnSurfaceVariant))
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }, LayoutParams(dp(20), dp(20)).apply { marginStart = dp(8) })
+    isFocusable = true
+    setOnClickListener {
+        WindowCompat.getInsetsController(activity.window, this).hide(Type.ime())
+        activity.currentFocus?.clearFocus()
+        activity.startActivity(Intent(activity, LicenseDetailActivity::class.java).putExtra(LicenseDetailActivity.ENTRY_ID, item.id))
+    }
 }

@@ -4,8 +4,8 @@
     <string name="license_reader_no_results">No matching libraries</string>
     <string name="license_reader_error">Could not load this license.</string>
     <plurals name="license_reader_count">
-        <item quantity="one">%d library</item>
-        <item quantity="other">%d libraries</item>
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
     </plurals>
     <item name="license_details_scroll" type="id" />
 </resources>
