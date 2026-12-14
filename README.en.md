@@ -1,42 +1,56 @@
 # Galaxy DIAG
 
-Installation requires Android 17 (API 37) or later.
+[日本語](README.md) · [English](README.en.md)
 
-[日本語](README.md) · English
-
-A root app that prepares Galaxy modem-measurement connectivity. Opening it sends the DIAG permission request and verifies that the modem endpoint is usable. **Open NSG** launches Network Signal Guru.
-
-## Automatic startup after boot
-
-Automatic startup after device boot can be switched on or off in settings. The default is on when no choice has been saved; an existing off choice is preserved. Startup only restores configured behavior and does not override feature switches, permissions, or lock-state restrictions. Successfully preparing DIAG for the first time no longer overwrites an explicitly disabled startup setting.
+Galaxy DIAG is a root app that prepares a Samsung Galaxy device for modem measurements. When you open it, the app sends a DIAG permission request and checks the connection to the modem (MPSS). Once connected, you can launch Network Signal Guru (NSG) with **Open NSG**.
 
 ## Requirements
 
-- A compatible Samsung Galaxy device.
-- A working root environment, such as KernelSU.
-- Network Signal Guru, installed separately, for measurements.
+- A compatible Samsung Galaxy device running Android 17 (API 37) or later
+- A working root environment such as KernelSU
+- Network Signal Guru for measurements, installed separately
 
-On an unsupported device, the app displays **Unsupported**. OS or modem updates may affect compatibility even on the same model. The initial release did not validate actual 5G NR reception or post-boot automatic application through a physical device reboot. The job shared with startup processing was physically validated through recovery of a closed connection.
+On unsupported devices, the app displays **This device is not supported**. OS or modem updates can affect compatibility even on the same model.
 
-## Usage
+Device testing for the initial release confirmed that the same task used at boot could restore a closed connection. Those tests did not cover live 5G NR reception or automatic application after an actual device reboot.
 
-1. Install the signed release APK from [Releases](https://github.com/OneUI-Mods/galaxy-diag/releases).
-2. **Allow root access for Galaxy DIAG** in KernelSU or your root manager. If `su` is hidden, approve the app in the root manager first.
-3. Open Galaxy DIAG. Preparation can take more than ten seconds.
-4. When the app reports that the MPSS connection is confirmed, choose **Open NSG**.
+## Installation and usage
 
-Automatic startup is enabled by default (a saved off choice is preserved). When enabled, it applies once after device startup or an app update, with at most two retries for early-startup failures. If Samsung closes access later, reopen the app to reapply it.
+1. Install the signed release APK from [OneUI Mods Manager](https://github.com/OneUI-Mods/OneUIModsManager) or [Releases](https://github.com/OneUI-Mods/galaxy-diag/releases).
+2. **Grant Galaxy DIAG root access** in KernelSU or your root manager. If your root manager hides `su`, grant access before opening Galaxy DIAG for the first time.
+3. Open Galaxy DIAG. Preparing the connection can take more than ten seconds.
+4. When the connection card says **Ready for measurement** (測定の準備完了), tap **Open NSG** (NSGを開く).
 
-**Revoke DIAG permission** closes DIAG and disables automatic startup application. Opening the app again reapplies permission. To keep automatic application disabled, turn the switch off and do not reopen the app.
+Use **Check status** (状態を確認) at the bottom of the card to check the connection. If Samsung closes the connection, tap **Reapply** (再適用) or reopen Galaxy DIAG.
 
-## Interface
+## Applying DIAG permission at boot and revoking it
 
-The connection card shows preparation status and provides **Open NSG**. Reapply/status controls are at the bottom of the card; automatic application and revocation are grouped in settings rows. Use the top-right information button → **Appearance** to choose system, light, or dark themes.
+**Apply at boot** (起動時に自動適用) is on by default. When enabled, Galaxy DIAG applies DIAG permission once after each device boot or app update. If the attempt fails, the app retries up to two times. If you turn the setting off, it stays off even after the first successful connection.
+
+Select **Revoke DIAG permission** (DIAG許可を解除) and tap **Revoke** (解除) to close the DIAG connection and turn off **Apply at boot**. **Opening Galaxy DIAG reapplies DIAG permission even when Apply at boot is off.** To keep the connection closed, leave the app closed until your next measurement.
+
+## Interface and appearance
+
+Galaxy DIAG uses Material 3. Tap the information button in the top-right corner, then **Appearance** (外観), to choose **System default** (端末の設定に従う), **Light** (ライト), or **Dark** (ダーク).
+
+On the same screen, you can turn wallpaper-based dynamic colors (Material You) on or off. The app uses the default blue theme when Material You is off or unavailable.
+
+**Open-source licenses** uses a consistent full-screen layout for the library list and license details. You can search for libraries, read licenses, and copy the license text.
 
 ## Battery and privacy
 
-There is no resident service, periodic monitoring, or app-specific network communication. Root helpers run only during operations and exit afterward. DIAG permission and NSG's own measurement/logging are separate; stop NSG when finished. Long-term battery use with DIAG enabled has not been measured.
+Galaxy DIAG runs no persistent service, performs no periodic monitoring, and makes no network requests of its own. The root helper runs only during an operation and exits when it finishes. Long-term battery use with DIAG enabled has not been measured.
 
-Licenses are searchable in the app. The project uses the [MIT License](LICENSE). Development, signing, and validation are in the [developer guide (Japanese)](docs/DEVELOPMENT.md); firmware-based behavior analysis is in the [DIAG comparison analysis (Japanese)](docs/qualcomm-diag-firmware-comparison.md).
+NSG manages its own measurements and logging separately from Galaxy DIAG’s permission settings. Exit NSG when you finish measuring.
 
-[Build environment / ビルド環境](docs/build-environment.md)
+## Release APK size
+
+To keep the release APK small, Galaxy DIAG uses R8 to shrink code and resources and includes only English (`en`) and Japanese (`ja`) locale resources.
+
+## License and related documentation
+
+Galaxy DIAG is available under the [MIT License](LICENSE).
+
+- [Developer guide (development, signing, and validation)](docs/DEVELOPMENT.md)
+- [DIAG behavior and firmware comparison](docs/qualcomm-diag-firmware-comparison.md)
+- [Build environment](docs/build-environment.md)
