@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     .apply()
             runOnUiThread {
-                if (isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 busy = false
                 actions.forEach { it.isEnabled = true }
                 automatic.isEnabled = true
