@@ -2,4 +2,7 @@
     <string name="app_name" translatable="false">Galaxy DIAG</string>
     <string name="device_unsupported">This device is not supported</string>
     <string name="licenses">Open-source licenses</string>
+    <string name="device_checking">Checking the One UI version…</string>
+    <string name="device_unknown">Could not check the One UI version.</string>
+    <string name="device_retry">Try again</string>
 </resources>

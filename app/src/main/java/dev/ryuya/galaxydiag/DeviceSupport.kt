@@ -2,9 +2,16 @@ package dev.ryuya.galaxydiag
 
 import android.annotation.SuppressLint
 import android.os.Build
+import androidx.annotation.WorkerThread
 import java.util.Locale
 
 internal object DeviceSupport {
+    enum class State {
+        SUPPORTED,
+        UNSUPPORTED,
+        UNKNOWN,
+    }
+
     private const val MIN_ANDROID_SDK = 37
     private const val MIN_ONE_UI_VERSION = 90_000
     private const val ONE_UI_PROPERTY = "ro.build.version.oneui"
@@ -17,36 +24,40 @@ internal object DeviceSupport {
             evaluate(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.SOC_MODEL, ::readOneUiVersion)
         }
 
-    val current: Boolean
-        get() = currentSupport.isSupported()
+    // メインスレッドでは外部コマンドも、判定中のワーカーのロック待ちも発生させない。
+    fun quickCheck(): State =
+        currentSupport.cached
+            ?: evaluate(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.SOC_MODEL) { null }
 
-    fun matches(sdk: Int, manufacturer: String, socModel: String, oneUiVersion: () -> Int?): Boolean =
-        evaluate(sdk, manufacturer, socModel, oneUiVersion) == true
+    @WorkerThread
+    fun resolve(): State = currentSupport.resolve()
 
     internal fun evaluate(
         sdk: Int,
         manufacturer: String,
         socModel: String,
         oneUiVersion: () -> Int?,
-    ): Boolean? {
-        if (sdk < MIN_ANDROID_SDK || !manufacturer.equals("samsung", ignoreCase = true)) return false
-        val model = socModelPattern.matchEntire(socModel.trim().uppercase(Locale.ROOT))?.groupValues?.get(1)
-            ?: return false
-        if (model !in supportedSocs) return false
-        return oneUiVersion()?.let { it >= MIN_ONE_UI_VERSION }
+    ): State {
+        if (sdk < MIN_ANDROID_SDK || !manufacturer.equals("samsung", ignoreCase = true))
+            return State.UNSUPPORTED
+        val model =
+            socModelPattern.matchEntire(socModel.trim().uppercase(Locale.ROOT))?.groupValues?.get(1)
+                ?: return State.UNSUPPORTED
+        if (model !in supportedSocs) return State.UNSUPPORTED
+        val version = oneUiVersion() ?: return State.UNKNOWN
+        return if (version >= MIN_ONE_UI_VERSION) State.SUPPORTED else State.UNSUPPORTED
     }
 
-    internal class CachedSupport(private val evaluator: () -> Boolean?) {
-        private val lock = Any()
-        @Volatile private var cached: Boolean? = null
+    internal class CachedSupport(private val evaluator: () -> State) {
+        @Volatile
+        var cached: State? = null
+            private set
 
-        fun isSupported(): Boolean {
-            cached?.let { return it }
-            return synchronized(lock) {
+        fun resolve(): State =
+            cached ?: synchronized(this) {
                 // 読み取り失敗による未確定の結果は保存せず、次の参照時に再判定する。
-                cached ?: evaluator()?.also { cached = it } ?: false
+                cached ?: evaluator().also { if (it != State.UNKNOWN) cached = it }
             }
-        }
     }
 
     private fun readOneUiVersion(): Int? =
@@ -56,7 +67,8 @@ internal object DeviceSupport {
         val version =
             try {
                 primary()
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                CommandOutput.checkCancellation(error)
                 null
             } catch (_: LinkageError) {
                 null
@@ -72,9 +84,13 @@ internal object DeviceSupport {
         return (getter.invoke(null, ONE_UI_PROPERTY, "") as? String)?.trim()?.toIntOrNull()
     }
 
-    private fun readOneUiWithGetprop(): Int? = runCatching {
-        val process = ProcessBuilder("/system/bin/getprop", ONE_UI_PROPERTY).start()
-        val result = CommandOutput.collect(process, timeoutMillis = GETPROP_TIMEOUT_MILLIS, maximumBytes = 128)
-        result.text.trim().toIntOrNull()?.takeIf { result.code == 0 }
-    }.getOrNull()
+    private fun readOneUiWithGetprop(): Int? =
+        try {
+            val process = ProcessBuilder("/system/bin/getprop", ONE_UI_PROPERTY).start()
+            val result = CommandOutput.collect(process, GETPROP_TIMEOUT_MILLIS, 128)
+            result.text.trim().toIntOrNull()?.takeIf { result.code == 0 }
+        } catch (error: Exception) {
+            CommandOutput.checkCancellation(error)
+            null
+        }
 }

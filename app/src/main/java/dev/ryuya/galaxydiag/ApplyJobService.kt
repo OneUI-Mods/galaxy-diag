@@ -8,37 +8,46 @@ import java.util.concurrent.Future
 
 class ApplyJobService : JobService() {
     private var work: Future<*>? = null
-    @Volatile private var stopped = false
+    private var active: JobParameters? = null
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onStartJob(params: JobParameters): Boolean {
-        if (!DeviceSupport.current) return false
-        if (!RootRunner.prefs(this).getBoolean("auto_boot", true)) return false
-        stopped = false
-        work =
-            RootRunner.executor.submit {
-                val result = RootRunner.run(this, "enable")
-                handler.post {
-                    if (stopped) return@post
-                    jobFinished(params, false)
-                    val attempt = params.extras.getInt("attempt", 0)
-                    if (
-                        !result.success &&
-                            DiagProtocol.shouldRetry(
-                                attempt,
-                                RootRunner.prefs(this).getBoolean("auto_boot", true),
-                            )
-                    ) {
-                        BootReceiver.schedule(this, attempt + 1)
-                    }
+        if (DeviceSupport.quickCheck() == DeviceSupport.State.UNSUPPORTED) return false
+        val context = applicationContext
+        if (!RootRunner.prefs(context).getBoolean("auto_boot", true)) return false
+        active = params
+        work = RootRunner.executor.submit {
+            val outcome = CommandOutput.unlessCancelled {
+                val support = DeviceSupport.resolve()
+                val result =
+                    if (support == DeviceSupport.State.SUPPORTED &&
+                        RootRunner.prefs(context).getBoolean("auto_boot", true)
+                    ) RootRunner.run(context, "enable") else null
+                support to result
+            }
+            handler.post {
+                // 停止済み、または次のジョブが開始済みなら遅れて届いた完了を破棄する。
+                if (active !== params) return@post
+                active = null
+                work = null
+                val enabled = RootRunner.prefs(context).getBoolean("auto_boot", true)
+                val result = outcome?.second
+                if (enabled && result != null) RootRunner.save(context, result)
+                jobFinished(params, false)
+                val attempt = params.extras.getInt("attempt", 0)
+                val retry = outcome?.first == DeviceSupport.State.UNKNOWN || result?.canLaunchNsg == false
+                if (retry && DiagProtocol.shouldRetry(attempt, enabled)) {
+                    BootReceiver.schedule(context, attempt + 1)
                 }
             }
+        }
         return true
     }
 
     override fun onStopJob(params: JobParameters): Boolean {
-        stopped = true
+        active = null
         work?.cancel(true)
+        work = null
         return false
     }
 }

@@ -2,13 +2,15 @@ package dev.ryuya.galaxydiag
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.res.AssetManager
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.MenuItem
 import android.widget.LinearLayout.LayoutParams
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.google.android.material.R as M
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -31,7 +33,7 @@ class LicenseDetailActivity : AppCompatActivity() {
 }
 
 private fun LicensePage.showDetail(id: String?, state: Bundle?) {
-    val item = entries.firstOrNull { it.id == id }
+    val item = id?.let { catalog.byId[it] }
     if (item == null) {
         content.addView(error())
         return
@@ -60,6 +62,7 @@ private fun LicensePage.showDetail(id: String?, state: Bundle?) {
         setPadding(dp(16), dp(16), dp(16), dp(16))
     }
     val copy = toolbar.menu.add(android.R.string.copy).apply {
+        isVisible = false
         setIcon(R.drawable.ic_license_copy)
         iconTintList = ColorStateList.valueOf(color(M.attr.colorOnSurface))
         setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -71,31 +74,55 @@ private fun LicensePage.showDetail(id: String?, state: Bundle?) {
         }
     }
 
-    fun display(notice: Boolean) {
-        val value = try {
-            when {
-                !notice -> read(item.asset)
-                item.notice.startsWith("legal/") -> read(item.notice)
-                else -> item.notice
-            }
-        } catch (_: IOException) {
-            null
-        }
+    var showNotice = item.notice.isNotBlank() && state?.getBoolean("notice") == true
+    val texts = LicenseText.load(activity.applicationContext.assets, item)
+
+    fun display() {
+        val loaded = texts.value ?: return
+        val value = if (showNotice) loaded.notice else loaded.body
         copy.isVisible = value != null
         body.text = value ?: activity.getString(R.string.license_reader_error)
     }
 
     if (item.notice.isNotBlank()) {
         val actions = activity.layoutInflater.inflate(R.layout.license_actions, content, false) as MaterialButtonToggleGroup
-        val notice = state?.getBoolean("notice") == true
-        actions.check(if (notice) R.id.license_notice_action else R.id.license_body_action)
+        actions.check(if (showNotice) R.id.license_notice_action else R.id.license_body_action)
         actions.addOnButtonCheckedListener { _, checkedId, checked ->
-            if (checked) display(checkedId == R.id.license_notice_action)
+            if (checked) {
+                showNotice = checkedId == R.id.license_notice_action
+                display()
+            }
         }
         content.addView(actions)
-        display(notice)
-    } else {
-        display(false)
     }
     content.addView(card(body, reader = true), LayoutParams(-1, -2).apply { topMargin = dp(16) })
+    texts.observe(activity) { display() }
+}
+
+internal object LicenseText {
+    private const val APACHE = "legal/APACHE-2.0.txt"
+    private const val INCLUDE = "[[INCLUDE:$APACHE]]"
+    private val executor = BackgroundExecutors.serial("GalaxyDiagLicenses")
+
+    data class Content(val body: String?, val notice: String?)
+
+    fun expand(text: String, read: (String) -> String): String =
+        if (INCLUDE in text) text.replace(INCLUDE, read(APACHE)) else text
+
+    fun load(assets: AssetManager, item: LicenseEntry): LiveData<Content> {
+        val texts = MutableLiveData<Content>()
+        executor.execute {
+            fun read(path: String): String? =
+                try {
+                    expand(assets.readLicense(path), assets::readLicense)
+                } catch (_: IOException) {
+                    null
+                }
+
+            // 本文と帰属表示をまとめて返し、読み込み中の切り替えにも最新の選択を反映する。
+            val notice = if (item.notice.startsWith("legal/")) read(item.notice) else item.notice
+            texts.postValue(Content(read(item.asset), notice))
+        }
+        return texts
+    }
 }

@@ -191,19 +191,19 @@ FUS上で同日同一ビルドの対が得られなかったため、APの対象
 
 ## Galaxy DIAGの実際の処理
 
-`RootMain` は次の処理だけを行う。
+0.2.16以降の `RootMain` は次の手順で接続を確認する。
 
 1. rootで起動された短命プロセスであることを確認する。
-2. root/shell UIDを拒否するSamsung APIへ入るためUID/GIDを1000へ変更する。
+2. 状態確認だけの場合は手順5へ進む。設定要求を送る場合はUID/GIDを1000へ変更する。
 3. Binder service `isemtelephony` の
    `ISemTelephony.invokeOemRilRequestRawForPhone(0, request, response)` を呼ぶ。
 4. 有効化なら `11 b0 00 05 01`、無効化なら `11 b0 00 05 00` を送る。
-5. RIL結果が非負なら `/vendor/bin/qrtr-lookup` を実行する。
-6. service ID 4097、node 0のinstance 1と3が両方ある場合だけ成功とする。
+5. RIL結果にかかわらず `/vendor/bin/qrtr-lookup` を実行する。
+6. service ID 4097、node 0のinstance 1と3が両方あれば `OPEN`、片方だけなら `PARTIAL`、両方ともなければ `CLOSED` とする。取得失敗や解析不能の場合は `UNKNOWN` とする。
 
-RILが負数を返すと、その場で `RIL_REJECTED` になりQRTR再確認には進まない。
-したがってSC-54Eでは、実際には既にDIAGが公開済みでもアプリ画面上は失敗になる。
-これは「RIL結果」と「現在のDIAG公開状態」を同一視したアプリ側の制約である。
+「NSGを開く」は最初に状態だけを確認し、`OPEN` なら設定要求を省く。
+SC-54Eで記録されたようにRILが負数を返す場合も、実測が `OPEN` ならNSGを起動できる。
+解除成功には設定要求の受理と `CLOSED` の確認が必要になる。
 
 ## OEM RILコマンドの処理経路
 

@@ -4,14 +4,38 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.Callable
+import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
-/** One deadline for input, output and exit, with bounded capture and scoped cleanup. */
+/** 入出力と終了待ちに共通の期限を設け、出力量を制限して終了時に資源を解放する。 */
 internal object CommandOutput {
     data class Result(val code: Int, val text: String)
+
+    fun checkCancellation(error: Throwable? = null) {
+        if (error is InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw error
+        }
+        if (error is CancellationException) throw error
+        if (Thread.currentThread().isInterrupted) throw InterruptedException()
+    }
+
+    /** 中断時は診断結果を返さず、呼び出し元でも割り込みを検出できるようにする。 */
+    fun <T : Any> unlessCancelled(block: () -> T): T? =
+        try {
+            checkCancellation()
+            val result = block()
+            checkCancellation()
+            result
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: CancellationException) {
+            null
+        }
 
     fun collect(
         process: Process,
@@ -49,6 +73,7 @@ internal object CommandOutput {
             return nanos
         }
         try {
+            checkCancellation()
             if (input == null) process.outputStream.close()
             if (!process.waitFor(remaining(), TimeUnit.NANOSECONDS))
                 throw TimeoutException("Command timed out")
@@ -57,14 +82,17 @@ internal object CommandOutput {
             val stderr = errors?.get(remaining(), TimeUnit.NANOSECONDS) ?: ByteArray(0)
             if (stdout.size + stderr.size > maximumBytes)
                 throw IOException("Command output too large")
+            checkCancellation()
             return Result(
                 process.exitValue(),
                 String(stdout, Charsets.UTF_8) +
                     if (stderr.isEmpty()) "" else "\n" + String(stderr, Charsets.UTF_8),
             )
         } catch (error: ExecutionException) {
+            checkCancellation(error.cause)
             throw IOException("Command I/O failed", error.cause)
         } catch (error: TimeoutException) {
+            checkCancellation()
             throw IOException("Command timed out", error)
         } catch (error: InterruptedException) {
             Thread.currentThread().interrupt()

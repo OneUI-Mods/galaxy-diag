@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Compare file-backed segments of two Qualcomm 32-bit little-endian ELFs.
+"""リトルエンディアンの Qualcomm ELF32 で、ファイルに実体がある領域を比較する。
 
-Samsung's qdsp6_oemsw images have no section table, so section-based diff
-tools lose the address relationship. This script pairs program headers by
-type, virtual address and flags, then reports byte differences at runtime VAs.
-It never modifies either input.
+セクション表のないイメージでも種別、仮想アドレス、フラグで対応付け、
+同じキーの領域はプログラムヘッダーに現れる順で比較する。入力は変更しない。
 """
 
 from __future__ import annotations
@@ -13,6 +11,7 @@ import argparse
 import hashlib
 import struct
 from dataclasses import dataclass
+from itertools import zip_longest
 from pathlib import Path
 
 
@@ -93,6 +92,13 @@ def difference_runs(left: bytes, right: bytes, base: int) -> list[tuple[int, int
     return runs
 
 
+def group_segments(segments: list[Segment]) -> dict[tuple[int, int, int], list[Segment]]:
+    groups: dict[tuple[int, int, int], list[Segment]] = {}
+    for segment in segments:
+        groups.setdefault(segment.key, []).append(segment)
+    return groups
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("left", type=Path)
@@ -100,45 +106,46 @@ def main() -> int:
     parser.add_argument("--max-runs", type=int, default=12)
     arguments = parser.parse_args()
 
-    left_segments = read_segments(arguments.left)
-    right_segments = read_segments(arguments.right)
-    left_by_key = {segment.key: segment for segment in left_segments}
-    right_by_key = {segment.key: segment for segment in right_segments}
+    left_by_key = group_segments(read_segments(arguments.left))
+    right_by_key = group_segments(read_segments(arguments.right))
 
     print(f"left_sha256={hashlib.sha256(arguments.left.read_bytes()).hexdigest()}")
     print(f"right_sha256={hashlib.sha256(arguments.right.read_bytes()).hexdigest()}")
-    all_keys = sorted(set(left_by_key) | set(right_by_key), key=lambda key: key[1])
+    all_keys = sorted(left_by_key.keys() | right_by_key.keys(), key=lambda key: (key[1], key))
     for key in all_keys:
-        left = left_by_key.get(key)
-        right = right_by_key.get(key)
+        left_group = left_by_key.get(key, [])
+        right_group = right_by_key.get(key, [])
         kind, virtual_address, flags = key
-        if left is None or right is None:
-            side = "right-only" if left is None else "left-only"
-            segment = right if left is None else left
-            assert segment is not None
-            print(
-                f"0x{virtual_address:08x} type={kind} flags=0x{flags:x} "
-                f"{side} size=0x{segment.file_size:x}"
-            )
-            continue
+        prefix = f"0x{virtual_address:08x} type={kind} flags=0x{flags:x}"
+        repeated = max(len(left_group), len(right_group)) > 1
+        if repeated or len(left_group) != len(right_group):
+            print(f"{prefix} left_count={len(left_group)} right_count={len(right_group)}")
+        pairs = zip_longest(left_group, right_group)
+        for occurrence, (left, right) in enumerate(pairs, start=1):
+            label = f"{prefix} occurrence={occurrence}" if repeated else prefix
+            if left is None or right is None:
+                side = "right-only" if left is None else "left-only"
+                segment = right if left is None else left
+                assert segment is not None
+                print(f"{label} {side} size=0x{segment.file_size:x}")
+                continue
 
-        limit = min(len(left.data), len(right.data))
-        different_bytes = sum(
-            left.data[index] != right.data[index] for index in range(limit)
-        ) + abs(len(left.data) - len(right.data))
-        state = "identical" if different_bytes == 0 else "different"
-        print(
-            f"0x{virtual_address:08x} type={kind} flags=0x{flags:x} {state} "
-            f"left=0x{left.file_size:x} right=0x{right.file_size:x} "
-            f"different_bytes={different_bytes}"
-        )
-        if different_bytes:
-            runs = difference_runs(left.data, right.data, virtual_address)
-            rendered = ", ".join(
-                f"0x{start:08x}-0x{end - 1:08x}" for start, end in runs[: arguments.max_runs]
+            different_bytes = sum(
+                first != second for first, second in zip(left.data, right.data)
+            ) + abs(left.file_size - right.file_size)
+            state = "identical" if different_bytes == 0 else "different"
+            print(
+                f"{label} {state} "
+                f"left=0x{left.file_size:x} right=0x{right.file_size:x} "
+                f"different_bytes={different_bytes}"
             )
-            suffix = " ..." if len(runs) > arguments.max_runs else ""
-            print(f"  runs={rendered}{suffix}")
+            if different_bytes:
+                runs = difference_runs(left.data, right.data, virtual_address)
+                rendered = ", ".join(
+                    f"0x{start:08x}-0x{end - 1:08x}" for start, end in runs[: arguments.max_runs]
+                )
+                suffix = " ..." if len(runs) > arguments.max_runs else ""
+                print(f"  runs={rendered}{suffix}")
     return 0
 
 

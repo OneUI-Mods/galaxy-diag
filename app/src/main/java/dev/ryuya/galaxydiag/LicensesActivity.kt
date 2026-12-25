@@ -1,6 +1,7 @@
 package dev.ryuya.galaxydiag
 
 import android.content.Intent
+import android.content.res.AssetManager
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -54,13 +55,7 @@ internal data class LicenseEntry(
 internal class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
     val toolbar = MaterialToolbar(activity)
     val content = column()
-    val entries = try {
-        readEntries()
-    } catch (_: IOException) {
-        emptyList()
-    } catch (_: JSONException) {
-        emptyList()
-    }
+    val catalog = LicenseCatalog.load(activity.applicationContext.assets)
 
     init {
         val window = activity.window
@@ -149,31 +144,48 @@ internal class LicensePage(val activity: AppCompatActivity, detail: Boolean) {
     }
 
     fun error() = label(activity.getString(R.string.license_reader_error), M.style.TextAppearance_Material3_BodyMedium)
+}
 
-    fun read(path: String) = activity.assets.open(path).bufferedReader().use { it.readText() }
+internal fun AssetManager.readLicense(path: String) =
+    open(path).bufferedReader().use { it.readText() }
 
-    private fun readEntries(): List<LicenseEntry> {
-        val data = JSONArray(read("legal/libraries.json"))
-        return List(data.length()) { index ->
-            val item = data.getJSONObject(index)
-            val id = item.getString("id")
-            LicenseEntry(
-                id = id,
-                title = when (id) {
-                    "project" -> activity.getString(R.string.app_name)
-                    else -> item.getString("title")
-                },
-                license = item.getString("license"),
-                asset = item.getString("asset"),
-                version = if (id == "project") BuildConfig.VERSION_NAME else item.optString("version"),
-                notice = item.optString("notice"),
-                reference = item.optBoolean("reference"),
-            )
+internal class LicenseCatalog private constructor(val entries: List<LicenseEntry>) {
+    val byId = entries.associateBy { it.id }
+
+    companion object {
+        private var cached: LicenseCatalog? = null
+
+        // プロセス内で共有するのは文字列と索引だけにし、読み込み失敗時は次回再試行する。
+        @Synchronized
+        fun load(assets: AssetManager): LicenseCatalog {
+            cached?.let { return it }
+            return try {
+                val data = JSONArray(assets.readLicense("legal/libraries.json"))
+                val entries = List(data.length()) { index ->
+                    val item = data.getJSONObject(index)
+                    val id = item.getString("id")
+                    LicenseEntry(
+                        id = id,
+                        title = item.getString("title"),
+                        license = item.getString("license"),
+                        asset = item.getString("asset"),
+                        version = if (id == "project") BuildConfig.VERSION_NAME else item.optString("version"),
+                        notice = item.optString("notice"),
+                        reference = item.optBoolean("reference"),
+                    )
+                }
+                LicenseCatalog(entries).also { cached = it }
+            } catch (_: IOException) {
+                LicenseCatalog(emptyList())
+            } catch (_: JSONException) {
+                LicenseCatalog(emptyList())
+            }
         }
     }
 }
 
 private fun LicensePage.showCatalog() {
+    val entries = catalog.entries
     if (entries.isEmpty()) {
         content.addView(error())
         return
@@ -255,7 +267,11 @@ private fun LicensePage.section(title: Int, items: List<LicenseEntry>): (String)
     return { query ->
         var count = 0
         for ((item, divider, row) in rows) {
-            val matches = listOf(item.title, item.id, item.license, item.version).any { it.contains(query, true) }
+            val matches =
+                item.title.contains(query, ignoreCase = true) ||
+                    item.id.contains(query, ignoreCase = true) ||
+                    item.license.contains(query, ignoreCase = true) ||
+                    item.version.contains(query, ignoreCase = true)
             row.isVisible = matches
             divider.isVisible = matches && count > 0
             if (matches) count++

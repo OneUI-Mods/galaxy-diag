@@ -1,13 +1,13 @@
 # Build environment / ビルド環境
 
-Updated on 2026-11-18. Stable releases are pinned; preview dependencies and dynamic version selectors are not used.
+Version pins updated on 2026-12-25.
 
 | Component | Version |
 | --- | --- |
 | Build JDK | 27 |
-| Gradle Wrapper | 9.9.1 (distribution checksum verified) |
-| Android Gradle Plugin | 9.5.1 |
-| Kotlin compiler | 2.4.21 |
+| Gradle Wrapper | 9.9.4 (distribution checksum pinned) |
+| Android Gradle Plugin | 9.5.3 |
+| Kotlin compiler | 2.5.0 |
 | Compile SDK | Android 17, API 37.2 |
 | Build Tools | 37.0.0 |
 | Java / Kotlin bytecode | Java 17 |
@@ -40,6 +40,6 @@ Kotlin currently publishes a fully tested range through Gradle 9.7.0 / AGP 9.3.1
 ## References
 
 - [AGP 9.5 compatibility](https://developer.android.com/build/releases/agp-9-5-0-release-notes)
-- [Gradle Java compatibility](https://docs.gradle.org/9.9.1/userguide/compatibility.html)
+- [Gradle Java compatibility](https://docs.gradle.org/9.9.4/userguide/compatibility.html)
 - [Kotlin Gradle compatibility](https://kotlinlang.org/docs/gradle-configure-project.html)
 - [Android SDK configuration](https://developer.android.com/build)

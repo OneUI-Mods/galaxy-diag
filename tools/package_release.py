@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, sign and verify the release; keep credentials outside source and CI."""
+"""認証情報をソースと CI に含めず、リリースをビルド、署名、検証する。"""
 import argparse
 import hashlib
 import json
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SDK = Path(os.environ.get('ANDROID_HOME', Path.home() / 'Library/Android/sdk'))
 TOOLS = SDK / 'build-tools/37.0.0'
 PACKAGE = 'dev.ryuya.galaxydiag'
+V1_FILE = re.compile(r'META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))', re.IGNORECASE)
 
 
 def run(*args, capture=False):
@@ -30,6 +31,9 @@ def validate(apk):
     with zipfile.ZipFile(apk) as archive:
         assert not any('.signing' in n or n.endswith('.keystore') for n in archive.namelist())
         assert 'assets/legal/libraries.json' in archive.namelist()
+        legacy_files = [name for name in archive.namelist() if V1_FILE.fullmatch(name)]
+        if legacy_files:
+            raise ValueError(f"Unexpected V1 signature files: {', '.join(legacy_files)}")
     run(TOOLS / 'zipalign', '-c', '-P', '16', '4', apk)
     return badging
 
@@ -59,14 +63,17 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         aligned = Path(tmp) / 'aligned.apk'
         run(TOOLS / 'zipalign', '-P', '16', '-f', '4', unsigned, aligned)
-        run(TOOLS / 'apksigner', 'sign', '--ks', ROOT / '.signing/release.keystore', '--ks-key-alias', 'galaxy-diag', '--ks-pass', 'file:' + str(ROOT / '.signing/password'), '--debuggable-apk-permitted', 'false', '--out', apk, aligned)
+        run(TOOLS / 'apksigner', 'sign', '--ks', ROOT / '.signing/release.keystore',
+            '--ks-key-alias', 'galaxy-diag', '--ks-pass', 'file:' + str(ROOT / '.signing/password'),
+            '--debuggable-apk-permitted', 'false', '--v1-signing-enabled', 'false',
+            '--out', apk, aligned)
     signature = run(TOOLS / 'apksigner', 'verify', '--verbose', '--print-certs', apk, capture=True).stdout
     assert re.findall(r'certificate SHA-256 digest: ([0-9a-f]+)', signature) == [(ROOT / 'signing-certificate.sha256').read_text().strip()]
     badging = validate(apk)
     report = dist / f'GalaxyDiag-{version}-signature.txt'; report.write_text(signature)
     source = dist / f'GalaxyDiag-{version}-source.zip'
     run('git', 'archive', '--format=zip', '--prefix=GalaxyDiag-' + version + '/', '--output=' + str(source), args.source_ref)
-    public = dist / 'release-metadata.json'
+    public = dist / f'GalaxyDiag-{version}-metadata.json'
     public.write_text(json.dumps({'schema': 1, 'packageName': PACKAGE, 'versionCode': item['versionCode'], 'versionName': version, 'apk': apk.name, 'sha256': hashlib.sha256(apk.read_bytes()).hexdigest()}, indent=2) + '\n')
     files = [apk, source, report, public]
     (dist / f'SHA256SUMS-{version}.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n' for p in files))

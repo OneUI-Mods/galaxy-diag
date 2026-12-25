@@ -10,7 +10,7 @@ Galaxy DIAG is a root app that prepares a Samsung Galaxy device for modem measur
 - A working root environment such as KernelSU
 - Network Signal Guru for measurements, installed separately
 
-On unsupported devices, the app displays **This device is not supported**. OS or modem updates can affect compatibility even on the same model.
+On unsupported devices, the app displays **This device is not supported**. If the app cannot read the One UI version, tap **Try again**. OS or modem updates can affect compatibility even on the same model.
 
 Device testing for the initial release confirmed that the same task used at boot could restore a closed connection. Those tests did not cover live 5G NR reception or automatic application after an actual device reboot.
 
@@ -21,13 +21,13 @@ Device testing for the initial release confirmed that the same task used at boot
 3. Open Galaxy DIAG. Preparing the connection can take more than ten seconds.
 4. When the connection card says **Ready for measurement** (測定の準備完了), tap **Open NSG** (NSGを開く).
 
-Use **Check status** (状態を確認) at the bottom of the card to check the connection. If Samsung closes the connection, tap **Reapply** (再適用) or reopen Galaxy DIAG.
+**Open NSG** uses the existing connection when it is ready. Use **Check status** (状態を確認) at the bottom of the card to check the connection. If the card shows a partial connection (一部接続), tap **Reapply** (再適用).
 
 ## Applying DIAG permission at boot and revoking it
 
 **Apply at boot** (起動時に自動適用) is on by default. When enabled, Galaxy DIAG applies DIAG permission once after each device boot or app update. If the attempt fails, the app retries up to two times. If you turn the setting off, it stays off even after the first successful connection.
 
-Select **Revoke DIAG permission** (DIAG許可を解除) and tap **Revoke** (解除) to close the DIAG connection and turn off **Apply at boot**. **Opening Galaxy DIAG reapplies DIAG permission even when Apply at boot is off.** To keep the connection closed, leave the app closed until your next measurement.
+Select **Revoke DIAG permission** (DIAG許可を解除) and tap **Revoke** (解除). This turns off **Apply at boot** and requests disconnection. Check that the card shows **Connection off** (接続はOFFです). **Opening Galaxy DIAG reapplies DIAG permission even when Apply at boot is off.** To keep the connection closed, leave the app closed until your next measurement.
 
 ## Interface and appearance
 

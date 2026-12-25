@@ -1,33 +1,32 @@
 package dev.ryuya.galaxydiag
 
+import dev.ryuya.galaxydiag.DeviceSupport.State
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeviceSupportTest {
     @Test
     fun acceptsKnownChipsetsAndVariantsAtTheMinimumOrLater() {
         for (model in listOf("SM8650", "sm8650q-ab", "SM8750-AC", "SM8845", "SM8850-5-AC", "SM8950", "SM8975")) {
-            assertTrue(model, DeviceSupport.matches(37, "Samsung", model) { 90_000 })
+            assertEquals(model, State.SUPPORTED, DeviceSupport.evaluate(37, "Samsung", model) { 90_000 })
         }
-        assertTrue(DeviceSupport.matches(38, "samsung", "SM8850") { 100_000 })
+        assertEquals(State.SUPPORTED, DeviceSupport.evaluate(38, "samsung", "SM8850") { 100_000 })
     }
 
     @Test
-    fun rejectsOlderOrUnreadableSoftwareVersions() {
-        assertFalse(DeviceSupport.matches(37, "samsung", "SM8850") { 89_999 })
-        assertFalse(DeviceSupport.matches(37, "samsung", "SM8850") { null })
-        assertFalse(DeviceSupport.matches(36, "samsung", "SM8850") { error("Unexpected property read") })
+    fun distinguishesUnverifiedSoftwareFromOlderVersions() {
+        assertEquals(State.UNSUPPORTED, DeviceSupport.evaluate(37, "samsung", "SM8850") { 89_999 })
+        assertEquals(State.UNKNOWN, DeviceSupport.evaluate(37, "samsung", "SM8850") { null })
+        assertEquals(State.UNSUPPORTED, DeviceSupport.evaluate(36, "samsung", "SM8850") { error("非対応端末でプロパティを読み取りました") })
     }
 
     @Test
     fun rejectsUnknownChipsetsAndOtherManufacturersBeforeReadingTheProperty() {
         for (model in listOf("SM8550", "SM8735", "SM88501", "SM9000", "S5E9965", "")) {
-            assertFalse(model, DeviceSupport.matches(37, "samsung", model) { error("Unexpected property read") })
+            assertEquals(model, State.UNSUPPORTED, DeviceSupport.evaluate(37, "samsung", model) { error("非対応端末でプロパティを読み取りました") })
         }
-        assertFalse(DeviceSupport.matches(37, "Google", "SM8850") { error("Unexpected property read") })
+        assertEquals(State.UNSUPPORTED, DeviceSupport.evaluate(37, "Google", "SM8850") { error("非対応端末でプロパティを読み取りました") })
     }
 
     @Test
@@ -41,10 +40,11 @@ class DeviceSupportTest {
                 }
             }
 
-        assertFalse(support.isSupported())
+        assertEquals(State.UNKNOWN, support.resolve())
+        assertNull(support.cached)
         assertEquals(1, reads)
-        assertTrue(support.isSupported())
-        assertTrue(support.isSupported())
+        assertEquals(State.SUPPORTED, support.resolve())
+        assertEquals(State.SUPPORTED, support.resolve())
         assertEquals(2, reads)
     }
 
@@ -57,8 +57,8 @@ class DeviceSupportTest {
                 DeviceSupport.evaluate(37, "samsung", "SM8850") { 89_999 }
             }
 
-        assertFalse(support.isSupported())
-        assertFalse(support.isSupported())
+        assertEquals(State.UNSUPPORTED, support.resolve())
+        assertEquals(State.UNSUPPORTED, support.resolve())
         assertEquals(1, evaluations)
     }
 
@@ -80,8 +80,8 @@ class DeviceSupportTest {
                     }
                 }
 
-            assertFalse(support.isSupported())
-            assertFalse(support.isSupported())
+            assertEquals(State.UNSUPPORTED, support.resolve())
+            assertEquals(State.UNSUPPORTED, support.resolve())
             assertEquals(1, evaluations)
         }
     }
