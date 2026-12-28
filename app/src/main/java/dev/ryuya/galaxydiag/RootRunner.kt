@@ -3,11 +3,54 @@ package dev.ryuya.galaxydiag
 import android.content.Context
 import androidx.annotation.WorkerThread
 import java.io.IOException
+import java.util.Locale
 
 internal object RootRunner {
     val executor = BackgroundExecutors.serial("GalaxyDiagCommands")
 
     fun prefs(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    internal data class Messages(
+        val rootRequired: String,
+        val executionFailed: String,
+        val open: String,
+        val closed: String,
+        val partial: String,
+        val unknown: String,
+        val revoked: String,
+        val phoneServiceUnavailable: String,
+        val requestResult: String,
+        val fallback: String,
+    ) {
+        companion object {
+            // Android のリソースを使えない JVM テスト用の既定値。
+            val DEFAULT = Messages(
+                rootRequired = "Grant Galaxy DIAG root access in KernelSU or another root manager, then tap Reapply.",
+                executionFailed = "Could not run the command: %1\$s",
+                open = "MPSS is connected. You can start measuring in NSG.",
+                closed = "No MPSS endpoints are available.",
+                partial = "Only one MPSS endpoint is available.",
+                unknown = "Could not determine the MPSS connection status.",
+                revoked = "DIAG permission revoked.",
+                phoneServiceUnavailable = "The Samsung phone service is unavailable.\n%1\$s",
+                requestResult = "Configuration request result: %1\$d\n%2\$s",
+                fallback = "%1\$s\nCheck root access and the device status.\n%2\$s",
+            )
+
+            fun from(context: Context): Messages = Messages(
+                rootRequired = context.getString(R.string.root_required),
+                executionFailed = context.getString(R.string.root_execution_failed),
+                open = context.getString(R.string.measurement_open),
+                closed = context.getString(R.string.measurement_closed),
+                partial = context.getString(R.string.measurement_partial),
+                unknown = context.getString(R.string.measurement_unknown),
+                revoked = context.getString(R.string.diag_revoked),
+                phoneServiceUnavailable = context.getString(R.string.phone_service_unavailable),
+                requestResult = context.getString(R.string.ril_result),
+                fallback = context.getString(R.string.root_fallback),
+            )
+        }
+    }
 
     data class Result(
         val operation: String,
@@ -25,7 +68,7 @@ internal object RootRunner {
     fun run(context: Context, operation: String, launchNsg: Boolean = false): Result {
         check(DeviceSupport.resolve() == DeviceSupport.State.SUPPORTED)
         val apk = DiagProtocol.shellQuote(context.applicationInfo.sourceDir)
-        return execute(operation, launchNsg) { action ->
+        return execute(operation, launchNsg, Messages.from(context)) { action ->
             val command =
                 "CLASSPATH=$apk /system/bin/app_process /system/bin dev.ryuya.galaxydiag.RootMain $action"
             val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
@@ -36,6 +79,7 @@ internal object RootRunner {
     internal fun execute(
         operation: String,
         launchNsg: Boolean,
+        messages: Messages = Messages.DEFAULT,
         command: (String) -> CommandOutput.Result,
     ): Result {
         require(operation == "enable" || operation == "disable" || operation == "status")
@@ -46,13 +90,15 @@ internal object RootRunner {
             return try {
                 val response = command(action)
                 CommandOutput.checkCancellation()
-                parse(action, response)
+                parse(action, response, messages)
             } catch (error: Exception) {
                 CommandOutput.checkCancellation(error)
                 val message =
                     if (error is IOException && error.message?.contains("error=2") == true) {
-                        "KernelSUなどのroot管理アプリでGalaxy DIAGへのroot許可を有効にしてから、再適用してください。"
-                    } else "実行できませんでした：" + (error.message ?: error.javaClass.simpleName)
+                        messages.rootRequired
+                    } else {
+                        messages.executionFailed.format(Locale.ROOT, error.message ?: error.javaClass.simpleName)
+                    }
                 Result(action, false, ConnectionState.UNKNOWN, message)
             }
         }
@@ -65,7 +111,7 @@ internal object RootRunner {
         return perform(operation)
     }
 
-    private fun parse(operation: String, response: CommandOutput.Result): Result {
+    private fun parse(operation: String, response: CommandOutput.Result, messages: Messages): Result {
         var state = ConnectionState.UNKNOWN
         var rilResult: Int? = null
         for (line in response.text.lineSequence()) {
@@ -81,20 +127,19 @@ internal object RootRunner {
         val succeeded = response.code == 0 && accepted && state.satisfies(operation)
         val measurement =
             when (state) {
-                ConnectionState.OPEN -> "MPSS接続を確認しました。NSGで測定できます。"
-                ConnectionState.CLOSED -> "MPSSは公開されていません。"
-                ConnectionState.PARTIAL -> "MPSSの接続先が片方だけ公開されています。"
-                ConnectionState.UNKNOWN -> "MPSSの状態を確認できませんでした。"
+                ConnectionState.OPEN -> messages.open
+                ConnectionState.CLOSED -> messages.closed
+                ConnectionState.PARTIAL -> messages.partial
+                ConnectionState.UNKNOWN -> messages.unknown
             }
         val message =
             when {
-                succeeded && operation == "disable" -> "DIAG許可を解除しました。"
+                succeeded && operation == "disable" -> messages.revoked
                 succeeded -> measurement
                 "PHONE_SERVICE_UNAVAILABLE" in response.text ->
-                    "Samsungの電話サービスを利用できません。\n$measurement"
-                rilResult != null -> "設定要求の結果：$rilResult\n$measurement"
-                else -> "$measurement\nroot許可と端末の状態を確認してください。\n" +
-                    response.text.trim().takeLast(500)
+                    messages.phoneServiceUnavailable.format(Locale.ROOT, measurement)
+                rilResult != null -> messages.requestResult.format(Locale.ROOT, rilResult, measurement)
+                else -> messages.fallback.format(Locale.ROOT, measurement, response.text.trim().takeLast(500))
             }
         return Result(operation, succeeded, state, message, rilResult)
     }

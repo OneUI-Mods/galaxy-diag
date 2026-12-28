@@ -1,0 +1,9 @@
+<resources>
+    <string name="license_reader_back">뒤로</string>
+    <string name="license_reader_search">라이브러리 검색</string>
+    <string name="license_reader_no_results">일치하는 라이브러리가 없습니다</string>
+    <string name="license_reader_error">라이선스를 불러올 수 없습니다.</string>
+    <plurals name="license_reader_count">
+        <item quantity="other">검색 결과 %d개</item>
+    </plurals>
+</resources>

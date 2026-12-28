@@ -4,4 +4,72 @@
     <string name="device_checking">One UIのバージョンを確認しています</string>
     <string name="device_unknown">One UIのバージョンを取得できませんでした</string>
     <string name="device_retry">もう一度確認</string>
+
+    <string name="about_app">アプリについて</string>
+    <string name="main_subtitle">モデム測定の接続準備</string>
+    <string name="open_nsg">NSGを開く</string>
+    <string name="reapply">再適用</string>
+    <string name="check_status">状態を確認</string>
+    <string name="view_details">詳細を見る</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">自動化</string>
+    <string name="auto_boot_description">端末起動時に自動適用</string>
+    <string name="auto_boot_title">起動時に自動適用</string>
+    <string name="auto_boot_subtitle">端末の起動後に一度だけ適用</string>
+    <string name="auto_apply_note">アプリを開いたときも自動で適用します。</string>
+    <string name="other">その他</string>
+    <string name="revoke_diag">DIAG許可を解除</string>
+
+    <string name="badge_checking">確認中</string>
+    <string name="title_checking">接続を確認しています</string>
+    <string name="title_disconnecting">接続を解除しています</string>
+    <string name="title_preparing">接続を準備しています</string>
+    <string name="detail_running">数秒かかる場合があります。</string>
+    <string name="badge_running">処理中</string>
+
+    <string name="title_open">測定の準備完了</string>
+    <string name="title_closed">接続はOFFです</string>
+    <string name="title_partial">接続が一部だけ有効です</string>
+    <string name="title_initial">接続を準備します</string>
+    <string name="title_unknown">接続を確認できません</string>
+    <string name="detail_initial">root権限で測定用の接続を準備します。</string>
+    <string name="detail_disable_failed">解除に失敗しました。MPSSは引き続き接続中です。</string>
+    <string name="detail_enable_failed">許可を適用できませんでした。「詳細を見る」で結果を確認できます。</string>
+    <string name="detail_open">NSGを開いて測定を始められます。</string>
+    <string name="detail_closed">「NSGを開く」で許可を適用できます。</string>
+    <string name="detail_partial">MPSSの接続先が片方だけ残っています。再度操作してください。</string>
+    <string name="detail_unknown">root管理アプリの許可をご確認ください。</string>
+    <string name="badge_open">接続済み</string>
+    <string name="badge_closed">OFF</string>
+    <string name="badge_partial">一部接続</string>
+    <string name="badge_unknown">要確認</string>
+    <string name="last_checked">"最終確認  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">GalaxyのDIAG接続を準備するrootアプリです。\n\n初回はKernelSUなどのroot管理アプリでGalaxy DIAGを許可してください。常駐・定期通信は行いません。Samsung側が許可を閉じた場合は再適用できます。</string>
+    <string name="appearance">外観</string>
+    <string name="appearance_system">端末の設定に従う</string>
+    <string name="appearance_light">ライト</string>
+    <string name="appearance_dark">ダーク</string>
+    <string name="disable_title">DIAG許可を解除しますか？</string>
+    <string name="disable_message">NSGなどのモデム測定が停止します。起動時の自動適用もOFFになります。</string>
+    <string name="details_title">接続の詳細</string>
+    <string name="nsg_missing">NSGがインストールされていません。</string>
+    <string name="nsg_unavailable">NSGを起動できませんでした。</string>
+    <string name="revoke">解除</string>
+    <string name="close">閉じる</string>
+    <string name="cancel">キャンセル</string>
+    <string name="ok">OK</string>
+
+    <string name="root_required">KernelSUなどのroot管理アプリでGalaxy DIAGへのroot許可を有効にしてから、再適用してください。</string>
+    <string name="root_execution_failed">実行できませんでした：%1$s</string>
+    <string name="measurement_open">MPSS接続を確認しました。NSGで測定できます。</string>
+    <string name="measurement_closed">MPSSは公開されていません。</string>
+    <string name="measurement_partial">MPSSの接続先が片方だけ公開されています。</string>
+    <string name="measurement_unknown">MPSSの状態を確認できませんでした。</string>
+    <string name="diag_revoked">DIAG許可を解除しました。</string>
+    <string name="phone_service_unavailable">Samsungの電話サービスを利用できません。\n%1$s</string>
+    <string name="ril_result">設定要求の結果：%1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\nroot許可と端末の状態を確認してください。\n%2$s</string>
 </resources>

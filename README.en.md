@@ -45,7 +45,7 @@ NSG manages its own measurements and logging separately from Galaxy DIAG’s per
 
 ## Release APK size
 
-To keep the release APK small, Galaxy DIAG uses R8 to shrink code and resources and includes only English (`en`) and Japanese (`ja`) locale resources.
+To keep the release APK small, Galaxy DIAG uses R8 to shrink code and resources and includes only English (`en`), Japanese (`ja`), Korean (`ko`), and Simplified Chinese (`zh-rCN`) locale resources.
 
 ## License and related documentation
 

@@ -67,10 +67,14 @@ class MainActivity : AppCompatActivity() {
         val content = ui.column().apply { setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(28)) }
         val top = ui.horizontal().apply { gravity = android.view.Gravity.CENTER_VERTICAL }
         top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        top.addView(ui.iconButton(R.drawable.ic_info, "アプリについて") { requestDialog(DialogRequest.ABOUT) })
+        top.addView(
+            ui.iconButton(R.drawable.ic_info, getString(R.string.about_app)) {
+                requestDialog(DialogRequest.ABOUT)
+            },
+        )
         content.addView(top)
         content.addView(
-            ui.text("Galaxy DIAG", 32f, medium = true).apply { isAccessibilityHeading = true },
+            ui.text(getString(R.string.app_name), 32f, medium = true).apply { isAccessibilityHeading = true },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(16) },
         )
         if (state.support != DeviceSupport.State.SUPPORTED) {
@@ -110,7 +114,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         content.addView(
-            ui.text("モデム測定の接続準備", 14f, ui.onSurfaceVariant),
+            ui.text(getString(R.string.main_subtitle), 14f, ui.onSurfaceVariant),
             LinearLayout.LayoutParams(-1, -2).apply {
                 topMargin = ui.dp(6)
                 bottomMargin = ui.dp(20)
@@ -128,7 +132,7 @@ class MainActivity : AppCompatActivity() {
         stateTop.addView(signal)
         stateTop.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         badge =
-            ui.text("確認中", 12f, ui.onPrimaryContainer, true).apply {
+            ui.text(getString(R.string.badge_checking), 12f, ui.onPrimaryContainer, true).apply {
                 setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6))
                 gravity = Gravity.CENTER
                 minHeight = ui.dp(28)
@@ -136,7 +140,7 @@ class MainActivity : AppCompatActivity() {
         stateTop.addView(badge)
         body.addView(stateTop)
         title =
-            ui.text("接続を確認しています", 22f, ui.onPrimaryContainer, true).apply {
+            ui.text(getString(R.string.title_checking), 22f, ui.onPrimaryContainer, true).apply {
                 isAccessibilityHeading = true
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
@@ -164,32 +168,36 @@ class MainActivity : AppCompatActivity() {
                 bottomMargin = ui.dp(16)
             },
         )
-        val launch = ui.action("NSGを開く", R.drawable.ic_open, true) { model.operate("enable", true) }
+        val launch = ui.action(getString(R.string.open_nsg), R.drawable.ic_open, true) {
+            model.operate("enable", true)
+        }
         actions.add(launch)
         body.addView(launch, LinearLayout.LayoutParams(-1, ui.dp(56)))
         val secondary = ui.horizontal()
-        val reapply = ui.action("再適用", R.drawable.ic_refresh, textColor = ui.onPrimaryContainer) {
-            model.operate("enable")
-        }
-        val check = ui.action("状態を確認", R.drawable.ic_check, textColor = ui.onPrimaryContainer) {
-            model.operate("status")
-        }
+        val reapply =
+            ui.action(getString(R.string.reapply), R.drawable.ic_refresh, textColor = ui.onPrimaryContainer) {
+                model.operate("enable")
+            }
+        val check =
+            ui.action(getString(R.string.check_status), R.drawable.ic_check, textColor = ui.onPrimaryContainer) {
+                model.operate("status")
+            }
         actions.addAll(listOf(reapply, check))
         secondary.addView(reapply, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         secondary.addView(check, LinearLayout.LayoutParams(0, ui.dp(48), 1f))
         body.addView(secondary, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
         errorDetails =
-            ui.action("詳細を見る", R.drawable.ic_info, textColor = ui.onPrimaryContainer) {
+            ui.action(getString(R.string.view_details), R.drawable.ic_info, textColor = ui.onPrimaryContainer) {
                 requestDialog(DialogRequest.DETAILS)
             }.apply { visibility = View.GONE }
         body.addView(errorDetails, LinearLayout.LayoutParams(-1, ui.dp(48)))
         hero.addView(body)
         content.addView(hero)
 
-        ui.section(content, "自動化")
+        ui.section(content, getString(R.string.automation))
         automatic =
             MaterialSwitch(this).apply {
-                contentDescription = "端末起動時に自動適用"
+                contentDescription = getString(R.string.auto_boot_description)
                 isChecked = RootRunner.prefs(this@MainActivity).getBoolean("auto_boot", true)
                 setOnCheckedChangeListener { _, checked ->
                     RootRunner.prefs(this@MainActivity)
@@ -202,22 +210,27 @@ class MainActivity : AppCompatActivity() {
             }
         val autoCard = ui.card()
         autoCard.addView(
-            ui.row("起動時に自動適用", "端末の起動後に一度だけ適用", R.drawable.ic_auto, trailing = automatic) {
+            ui.row(
+                getString(R.string.auto_boot_title),
+                getString(R.string.auto_boot_subtitle),
+                R.drawable.ic_auto,
+                trailing = automatic,
+            ) {
                 if (!busy) automatic.isChecked = !automatic.isChecked
             },
         )
         content.addView(autoCard)
         content.addView(
-            ui.text("アプリを開いたときも自動で適用します。", 13f, ui.onSurfaceVariant),
+            ui.text(getString(R.string.auto_apply_note), 13f, ui.onSurfaceVariant),
             LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(ui.dp(4), ui.dp(8), ui.dp(4), 0)
             },
         )
 
-        ui.section(content, "その他")
+        ui.section(content, getString(R.string.other))
         val other = ui.column()
         other.addView(
-            ui.row("DIAG許可を解除", null, R.drawable.ic_power, danger = true) {
+            ui.row(getString(R.string.revoke_diag), null, R.drawable.ic_power, danger = true) {
                 if (!busy) requestDialog(DialogRequest.DISABLE)
             },
         )
@@ -227,7 +240,7 @@ class MainActivity : AppCompatActivity() {
         otherCard.addView(other)
         content.addView(otherCard)
         content.addView(
-            ui.text("Galaxy DIAG  ·  ${BuildConfig.VERSION_NAME}", 11f, ui.onSurfaceVariant).apply {
+            ui.text(getString(R.string.version_footer, BuildConfig.VERSION_NAME), 11f, ui.onSurfaceVariant).apply {
                 gravity = Gravity.CENTER
             },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(24) },
@@ -246,12 +259,12 @@ class MainActivity : AppCompatActivity() {
         progress.visibility = if (running) View.VISIBLE else View.GONE
         if (running) {
             title.text = when {
-                state.operation == "disable" -> "接続を解除しています"
-                state.operation == "status" || state.launchNsg -> "接続を確認しています"
-                else -> "接続を準備しています"
+                state.operation == "disable" -> getString(R.string.title_disconnecting)
+                state.operation == "status" || state.launchNsg -> getString(R.string.title_checking)
+                else -> getString(R.string.title_preparing)
             }
-            detail.text = "数秒かかる場合があります。"
-            badge.text = "処理中"
+            detail.text = getString(R.string.detail_running)
+            badge.text = getString(R.string.badge_running)
             badge.setTextColor(ui.onPrimary)
             badge.background = ui.round(ui.primary, 20)
             errorDetails.visibility = View.GONE
@@ -263,29 +276,30 @@ class MainActivity : AppCompatActivity() {
         val failed = result?.operationSucceeded == false
         title.text =
             when (connection) {
-                ConnectionState.OPEN -> "測定の準備完了"
-                ConnectionState.CLOSED -> "接続はOFFです"
-                ConnectionState.PARTIAL -> "接続が一部だけ有効です"
-                ConnectionState.UNKNOWN -> if (result == null) "接続を準備します" else "接続を確認できません"
+                ConnectionState.OPEN -> getString(R.string.title_open)
+                ConnectionState.CLOSED -> getString(R.string.title_closed)
+                ConnectionState.PARTIAL -> getString(R.string.title_partial)
+                ConnectionState.UNKNOWN ->
+                    if (result == null) getString(R.string.title_initial) else getString(R.string.title_unknown)
             }
         detail.text =
             when {
-                result == null -> "root権限で測定用の接続を準備します。"
+                result == null -> getString(R.string.detail_initial)
                 failed && result.operation == "disable" && connection == ConnectionState.OPEN ->
-                    "解除に失敗しました。MPSSは引き続き接続中です。"
+                    getString(R.string.detail_disable_failed)
                 failed && result.operation == "enable" && connection == ConnectionState.CLOSED ->
-                    "許可を適用できませんでした。「詳細を見る」で結果を確認できます。"
-                connection == ConnectionState.OPEN -> "NSGを開いて測定を始められます。"
-                connection == ConnectionState.CLOSED -> "「NSGを開く」で許可を適用できます。"
-                connection == ConnectionState.PARTIAL -> "MPSSの接続先が片方だけ残っています。再度操作してください。"
-                else -> "root管理アプリの許可をご確認ください。"
+                    getString(R.string.detail_enable_failed)
+                connection == ConnectionState.OPEN -> getString(R.string.detail_open)
+                connection == ConnectionState.CLOSED -> getString(R.string.detail_closed)
+                connection == ConnectionState.PARTIAL -> getString(R.string.detail_partial)
+                else -> getString(R.string.detail_unknown)
             }
         badge.text =
             when (connection) {
-                ConnectionState.OPEN -> "接続済み"
-                ConnectionState.CLOSED -> "OFF"
-                ConnectionState.PARTIAL -> "一部接続"
-                ConnectionState.UNKNOWN -> "要確認"
+                ConnectionState.OPEN -> getString(R.string.badge_open)
+                ConnectionState.CLOSED -> getString(R.string.badge_closed)
+                ConnectionState.PARTIAL -> getString(R.string.badge_partial)
+                ConnectionState.UNKNOWN -> getString(R.string.badge_unknown)
             }
         badge.setTextColor(
             when (connection) {
@@ -305,9 +319,11 @@ class MainActivity : AppCompatActivity() {
             )
         time.text =
             if (result == null) ""
-            else "最終確認  " +
+            else getString(
+                R.string.last_checked,
                 DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                    .format(Date(result.measuredAt))
+                    .format(Date(result.measuredAt)),
+            )
         errorDetails.visibility = if (failed) View.VISIBLE else View.GONE
     }
 
@@ -357,20 +373,24 @@ class MainActivity : AppCompatActivity() {
         val builder = MaterialAlertDialogBuilder(this)
         when (request) {
             DialogRequest.ABOUT -> builder
-                .setTitle("Galaxy DIAG ${BuildConfig.VERSION_NAME}")
-                .setMessage(
-                    "GalaxyのDIAG接続を準備するrootアプリです。\n\n初回はKernelSUなどのroot管理アプリでGalaxy DIAGを許可してください。常駐・定期通信は行いません。Samsung側が許可を閉じた場合は再適用できます。",
-                )
-                .setNeutralButton("外観") { _, _ -> requestDialog(DialogRequest.APPEARANCE) }
-                .setPositiveButton("閉じる", null)
+                .setTitle(getString(R.string.about_title, BuildConfig.VERSION_NAME))
+                .setMessage(getString(R.string.about_message))
+                .setNeutralButton(getString(R.string.appearance)) { _, _ ->
+                    requestDialog(DialogRequest.APPEARANCE)
+                }
+                .setPositiveButton(getString(R.string.close), null)
             DialogRequest.APPEARANCE -> {
                 val values = intArrayOf(-1, 1, 2)
                 val current = RootRunner.prefs(this).getInt("appearance_mode", -1)
                 builder
-                    .setTitle("外観")
+                    .setTitle(getString(R.string.appearance))
                     .setView(materialYouCard())
                     .setSingleChoiceItems(
-                        arrayOf("端末の設定に従う", "ライト", "ダーク"),
+                        arrayOf(
+                            getString(R.string.appearance_system),
+                            getString(R.string.appearance_light),
+                            getString(R.string.appearance_dark),
+                        ),
                         values.indexOf(current).coerceAtLeast(0),
                     ) { dialog, which ->
                         RootRunner.prefs(this).edit().putInt("appearance_mode", values[which]).apply()
@@ -378,26 +398,26 @@ class MainActivity : AppCompatActivity() {
                         dialog.dismiss()
                         AppCompatDelegate.setDefaultNightMode(values[which])
                     }
-                    .setNegativeButton("キャンセル", null)
+                    .setNegativeButton(getString(R.string.cancel), null)
             }
             DialogRequest.DISABLE -> builder
-                .setTitle("DIAG許可を解除しますか？")
-                .setMessage("NSGなどのモデム測定が停止します。起動時の自動適用もOFFになります。")
-                .setNegativeButton("キャンセル", null)
-                .setPositiveButton("解除") { _, _ ->
+                .setTitle(getString(R.string.disable_title))
+                .setMessage(getString(R.string.disable_message))
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.revoke)) { _, _ ->
                     automatic.isChecked = false
                     model.operate("disable")
                 }
             DialogRequest.DETAILS -> builder
-                .setTitle("接続の詳細")
+                .setTitle(getString(R.string.details_title))
                 .setMessage(model.state.value?.result?.message)
-                .setPositiveButton("閉じる", null)
+                .setPositiveButton(getString(R.string.close), null)
             DialogRequest.NSG_MISSING -> builder
-                .setMessage("NSGがインストールされていません。")
-                .setPositiveButton("OK", null)
+                .setMessage(getString(R.string.nsg_missing))
+                .setPositiveButton(getString(R.string.ok), null)
             DialogRequest.NSG_UNAVAILABLE -> builder
-                .setMessage("NSGを起動できませんでした。")
-                .setPositiveButton("OK", null)
+                .setMessage(getString(R.string.nsg_unavailable))
+                .setPositiveButton(getString(R.string.ok), null)
         }
         return builder
     }
