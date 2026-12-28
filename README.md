@@ -1,12 +1,12 @@
 # Galaxy DIAG
 
-[日本語](README.md) · [English](README.en.md)
+[日本語](README.md) · [English](README.en.md) · [한국어](docs/README.ko.md) · [简体中文](docs/README.zh-CN.md) · [繁體中文](docs/README.zh-TW.md) · [Русский](docs/README.ru.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Bahasa Indonesia](docs/README.id.md) · [Türkçe](docs/README.tr.md) · [Español](docs/README.es.md)
 
 Galaxy DIAG は、Samsung Galaxy でモデム測定用の接続を準備する root アプリです。開くと DIAG 許可を送信し、モデム（MPSS）への接続を確認します。準備ができたら「NSGを開く」から Network Signal Guru（NSG）を起動できます。
 
 ## 対応環境
 
-- Android 17（API 37）以降を搭載した対応 Samsung Galaxy
+- Android 17（API 37）以降を搭載した対応 Samsung Galaxy（`minSdk = 37`、`targetSdk = 37`）
 - KernelSU など、動作する root 環境
 - 測定用の Network Signal Guru（別途インストール）
 
@@ -37,6 +37,21 @@ Galaxy DIAG は Material 3 を採用しています。右上の情報ボタン �
 
 「オープンソースライセンス」では、一覧と詳細を統一したフルスクリーン画面で、ライブラリの検索やライセンス本文の閲覧・コピーができます。
 
+## 対応言語
+
+アプリは以下の全 10 言語に対応しています。Android 13 以降の OS 標準「アプリの言語」設定（設定 → アプリ → Galaxy DIAG → 言語）から、端末の言語とは別にアプリ単体の表示言語を切り替えられます。
+
+- 英語（`en`）
+- 日本語（`ja`）
+- 韓国語（`ko`）
+- 簡体字中国語（`zh-CN`）
+- 繁体字中国語（`zh-TW`）
+- ロシア語（`ru`）
+- ポルトガル語（ブラジル）（`pt-BR`）
+- インドネシア語（`id`）
+- トルコ語（`tr`）
+- スペイン語（`es`）
+
 ## 電池とプライバシー
 
 常駐サービスや定期的な監視はなく、Galaxy DIAG 独自のネット通信もありません。root 補助プロセスは処理中だけ動作し、処理が終わると停止します。DIAG を有効にしたまま長時間使用した場合の電池消費は未測定です。
@@ -45,12 +60,14 @@ NSG の測定やログ収集は、Galaxy DIAG の許可設定とは別に動作�
 
 ## リリース APK のサイズ
 
-リリース APK を軽量に保つため、R8 でコードとリソースを圧縮し、収録する言語を英語（`en`）、日本語（`ja`）、韓国語（`ko`）、簡体字中国語（`zh-rCN`）の4言語に絞っています。
+リリース APK を軽量に保つため、R8 でコードとリソースを圧縮し、不要なメタデータを除外したうえで収録言語を対応 10 ロケールに絞り、V2/V3 署名付きリリースとしてビルドしています。
 
 ## ライセンスと関連資料
 
-Galaxy DIAG は [MIT ライセンス](LICENSE) で公開しています。
+Galaxy DIAG は [MIT ライセンス](LICENSE) で公開しています。不具合は [Issues](https://github.com/OneUI-Mods/galaxy-diag/issues) に報告してください。Samsung の公式アプリではありません。
 
 - [開発者向けガイド（開発・署名・検証）](docs/DEVELOPMENT.md)
 - [ファームウェア比較による DIAG の動作解析](docs/qualcomm-diag-firmware-comparison.md)
 - [ビルド環境](docs/build-environment.md)
+
+[OneUI Mods のアプリ一覧](https://github.com/OneUI-Mods)
