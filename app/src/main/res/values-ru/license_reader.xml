@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="license_reader_back">Назад</string>
+    <string name="license_reader_search">Поиск библиотек</string>
+    <string name="license_reader_no_results">Подходящие библиотеки не найдены</string>
+    <string name="license_reader_error">Не удалось загрузить эту лицензию.</string>
+    <plurals name="license_reader_count">
+        <item quantity="one">%d результат</item>
+        <item quantity="few">%d результата</item>
+        <item quantity="many">%d результатов</item>
+        <item quantity="other">%d результата</item>
+    </plurals>
+</resources>

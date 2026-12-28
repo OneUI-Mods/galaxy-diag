@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_unsupported">不支援此裝置</string>
+    <string name="licenses">開放原始碼授權</string>
+    <string name="device_checking">正在檢查 One UI 版本…</string>
+    <string name="device_unknown">無法檢查 One UI 版本。</string>
+    <string name="device_retry">再試一次</string>
+
+    <string name="about_app">關於此應用程式</string>
+    <string name="main_subtitle">數據機量測用的連線設定</string>
+    <string name="open_nsg">開啟 NSG</string>
+    <string name="reapply">重新套用</string>
+    <string name="check_status">檢查狀態</string>
+    <string name="view_details">檢視詳細資料</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">自動化</string>
+    <string name="auto_boot_description">在裝置啟動時自動套用</string>
+    <string name="auto_boot_title">開機時套用</string>
+    <string name="auto_boot_subtitle">在裝置啟動後自動套用一次</string>
+    <string name="auto_apply_note">開啟應用程式時也會自動套用 DIAG 權限。</string>
+    <string name="other">其他</string>
+    <string name="revoke_diag">撤銷 DIAG 權限</string>
+
+    <string name="badge_checking">檢查中</string>
+    <string name="title_checking">正在檢查連線</string>
+    <string name="title_disconnecting">正在中斷連線</string>
+    <string name="title_preparing">正在準備連線</string>
+    <string name="detail_running">這可能需要幾秒鐘。</string>
+    <string name="badge_running">處理中</string>
+
+    <string name="title_open">已準備好進行量測</string>
+    <string name="title_closed">連線已關閉</string>
+    <string name="title_partial">部分連線</string>
+    <string name="title_initial">設定連線</string>
+    <string name="title_unknown">無法驗證連線</string>
+    <string name="detail_initial">Galaxy DIAG 需要使用 root 權限來設定量測所需的連線。</string>
+    <string name="detail_disable_failed">無法撤銷 DIAG 權限。MPSS 仍維持連線狀態。</string>
+    <string name="detail_enable_failed">無法套用 DIAG 權限。請輕觸「檢視詳細資料」查看結果。</string>
+    <string name="detail_open">開啟 NSG 即可開始量測。</string>
+    <string name="detail_closed">請輕觸「開啟 NSG」以套用 DIAG 權限。</string>
+    <string name="detail_partial">僅剩一個 MPSS 端點可用。請再試一次。</string>
+    <string name="detail_unknown">請在 root 管理應用程式中檢查權限。</string>
+    <string name="badge_open">已連線</string>
+    <string name="badge_closed">關閉</string>
+    <string name="badge_partial">部分</string>
+    <string name="badge_unknown">需要注意</string>
+    <string name="last_checked">"上次檢查  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">Galaxy DIAG 會使用 root 權限在 Galaxy 裝置上設定 DIAG 連線。\n\n首次使用前，請在 KernelSU 或其他 root 管理應用程式中授予 Galaxy DIAG root 權限。此應用程式不會常駐於背景執行，也不會定期傳送網路要求。若三星撤銷 DIAG 權限，您可以隨時重新套用。</string>
+    <string name="appearance">外觀</string>
+    <string name="appearance_system">系統預設</string>
+    <string name="appearance_light">淺色</string>
+    <string name="appearance_dark">深色</string>
+    <string name="disable_title">要撤銷 DIAG 權限嗎？</string>
+    <string name="disable_message">這將停止 NSG 及其他應用程式中的數據機量測，並關閉「開機時套用」。</string>
+    <string name="details_title">連線詳細資料</string>
+    <string name="nsg_missing">尚未安裝 NSG。</string>
+    <string name="nsg_unavailable">無法開啟 NSG。</string>
+    <string name="revoke">撤銷</string>
+    <string name="close">關閉</string>
+    <string name="cancel">取消</string>
+    <string name="ok">確定</string>
+
+    <string name="root_required">請在 KernelSU 或其他 root 管理應用程式中授予 Galaxy DIAG root 權限，然後輕觸「重新套用」。</string>
+    <string name="root_execution_failed">無法執行指令：%1$s</string>
+    <string name="measurement_open">MPSS 已連線，現在可以在 NSG 中開始量測。</string>
+    <string name="measurement_closed">沒有可用的 MPSS 端點。</string>
+    <string name="measurement_partial">僅有一個 MPSS 端點可用。</string>
+    <string name="measurement_unknown">無法判斷 MPSS 連線狀態。</string>
+    <string name="diag_revoked">已撤銷 DIAG 權限。</string>
+    <string name="phone_service_unavailable">無法使用三星電話服務。\n%1$s</string>
+    <string name="ril_result">設定要求結果：%1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\n請檢查 root 權限與裝置狀態。\n%2$s</string>
+</resources>

@@ -10,12 +10,12 @@ android {
         applicationId = "dev.ryuya.galaxydiag"
         minSdk = 37
         targetSdk = 37
-        versionCode = 19
-        versionName = "0.2.17"
+        versionCode = 20
+        versionName = "0.2.18"
     }
     androidResources {
-        // 対応ロケール（英語・日本語・韓国語・簡体字中国語）のみを APK に収録する
-        localeFilters += listOf("en", "ja", "ko", "zh-rCN")
+        // 対応 10 ロケールのみを APK に収録する
+        localeFilters += listOf("en", "ja", "ko", "zh-rCN", "zh-rTW", "ru", "pt-rBR", "in", "tr", "es")
     }
     dependenciesInfo {
         includeInApk = false

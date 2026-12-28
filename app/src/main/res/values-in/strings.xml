@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_unsupported">Perangkat ini tidak didukung</string>
+    <string name="licenses">Lisensi sumber terbuka</string>
+    <string name="device_checking">Memeriksa versi One UI…</string>
+    <string name="device_unknown">Tidak dapat memeriksa versi One UI.</string>
+    <string name="device_retry">Coba lagi</string>
+
+    <string name="about_app">Tentang aplikasi ini</string>
+    <string name="main_subtitle">Pengaturan koneksi untuk pengukuran modem</string>
+    <string name="open_nsg">Buka NSG</string>
+    <string name="reapply">Terapkan ulang</string>
+    <string name="check_status">Periksa status</string>
+    <string name="view_details">Lihat detail</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">Otomatisasi</string>
+    <string name="auto_boot_description">Terapkan secara otomatis saat perangkat dinyalakan</string>
+    <string name="auto_boot_title">Terapkan saat boot</string>
+    <string name="auto_boot_subtitle">Terapkan sekali setelah perangkat dinyalakan</string>
+    <string name="auto_apply_note">Izin DIAG juga diterapkan secara otomatis saat Anda membuka aplikasi.</string>
+    <string name="other">Lainnya</string>
+    <string name="revoke_diag">Cabut izin DIAG</string>
+
+    <string name="badge_checking">Memeriksa</string>
+    <string name="title_checking">Memeriksa koneksi</string>
+    <string name="title_disconnecting">Memutuskan koneksi</string>
+    <string name="title_preparing">Menyiapkan koneksi</string>
+    <string name="detail_running">Ini mungkin memerlukan beberapa detik.</string>
+    <string name="badge_running">Memproses</string>
+
+    <string name="title_open">Siap untuk pengukuran</string>
+    <string name="title_closed">Koneksi nonaktif</string>
+    <string name="title_partial">Terhubung sebagian</string>
+    <string name="title_initial">Siapkan koneksi</string>
+    <string name="title_unknown">Tidak dapat memverifikasi koneksi</string>
+    <string name="detail_initial">Galaxy DIAG menggunakan akses root untuk menyiapkan koneksi pengukuran.</string>
+    <string name="detail_disable_failed">Tidak dapat mencabut izin DIAG. MPSS masih terhubung.</string>
+    <string name="detail_enable_failed">Tidak dapat menerapkan izin DIAG. Ketuk “Lihat detail” untuk melihat hasilnya.</string>
+    <string name="detail_open">Buka NSG untuk mulai mengukur.</string>
+    <string name="detail_closed">Ketuk “Buka NSG” untuk menerapkan izin DIAG.</string>
+    <string name="detail_partial">Hanya satu endpoint MPSS yang tersedia. Coba lagi.</string>
+    <string name="detail_unknown">Periksa izin di pengelola root Anda.</string>
+    <string name="badge_open">Terhubung</string>
+    <string name="badge_closed">NONAKTIF</string>
+    <string name="badge_partial">Sebagian</string>
+    <string name="badge_unknown">Perlu perhatian</string>
+    <string name="last_checked">"Terakhir diperiksa  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">Galaxy DIAG menggunakan akses root untuk menyiapkan koneksi DIAG pada perangkat Galaxy.\n\nSebelum penggunaan pertama, berikan akses root ke Galaxy DIAG di KernelSU atau pengelola root lainnya. Aplikasi ini tidak terus berjalan di latar belakang maupun mengirim permintaan jaringan secara berkala. Jika Samsung mencabut izin DIAG, Anda dapat menerapkannya kembali.</string>
+    <string name="appearance">Tampilan</string>
+    <string name="appearance_system">Bawaan sistem</string>
+    <string name="appearance_light">Terang</string>
+    <string name="appearance_dark">Gelap</string>
+    <string name="disable_title">Cabut izin DIAG?</string>
+    <string name="disable_message">Tindakan ini akan menghentikan pengukuran modem di NSG serta aplikasi lainnya dan menonaktifkan “Terapkan saat boot”.</string>
+    <string name="details_title">Detail koneksi</string>
+    <string name="nsg_missing">NSG belum terpasang.</string>
+    <string name="nsg_unavailable">Tidak dapat membuka NSG.</string>
+    <string name="revoke">Cabut</string>
+    <string name="close">Tutup</string>
+    <string name="cancel">Batal</string>
+    <string name="ok">OK</string>
+
+    <string name="root_required">Berikan akses root ke Galaxy DIAG di KernelSU atau pengelola root lainnya, lalu ketuk Terapkan ulang.</string>
+    <string name="root_execution_failed">Tidak dapat menjalankan perintah: %1$s</string>
+    <string name="measurement_open">MPSS terhubung. Anda dapat mulai mengukur di NSG.</string>
+    <string name="measurement_closed">Tidak ada endpoint MPSS yang tersedia.</string>
+    <string name="measurement_partial">Hanya satu endpoint MPSS yang tersedia.</string>
+    <string name="measurement_unknown">Tidak dapat menentukan status koneksi MPSS.</string>
+    <string name="diag_revoked">Izin DIAG dicabut.</string>
+    <string name="phone_service_unavailable">Layanan telepon Samsung tidak tersedia.\n%1$s</string>
+    <string name="ril_result">Hasil permintaan konfigurasi: %1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\nPeriksa akses root dan status perangkat.\n%2$s</string>
+</resources>

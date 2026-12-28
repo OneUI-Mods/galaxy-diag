@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_unsupported">Это устройство не поддерживается</string>
+    <string name="licenses">Лицензии открытого ПО</string>
+    <string name="device_checking">Проверка версии One UI…</string>
+    <string name="device_unknown">Не удалось проверить версию One UI.</string>
+    <string name="device_retry">Повторить</string>
+
+    <string name="about_app">О приложении</string>
+    <string name="main_subtitle">Настройка подключения для измерений модема</string>
+    <string name="open_nsg">Открыть NSG</string>
+    <string name="reapply">Применить снова</string>
+    <string name="check_status">Проверить статус</string>
+    <string name="view_details">Подробнее</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">Автоматизация</string>
+    <string name="auto_boot_description">Применять автоматически при запуске устройства</string>
+    <string name="auto_boot_title">Применять при загрузке</string>
+    <string name="auto_boot_subtitle">Применять один раз после запуска устройства</string>
+    <string name="auto_apply_note">Разрешение DIAG также применяется автоматически при открытии приложения.</string>
+    <string name="other">Прочее</string>
+    <string name="revoke_diag">Отозвать разрешение DIAG</string>
+
+    <string name="badge_checking">Проверка</string>
+    <string name="title_checking">Проверка подключения</string>
+    <string name="title_disconnecting">Отключение</string>
+    <string name="title_preparing">Подготовка подключения</string>
+    <string name="detail_running">Это может занять несколько секунд.</string>
+    <string name="badge_running">Выполняется</string>
+
+    <string name="title_open">Готово к измерениям</string>
+    <string name="title_closed">Подключение выключено</string>
+    <string name="title_partial">Частичное подключение</string>
+    <string name="title_initial">Настройка подключения</string>
+    <string name="title_unknown">Не удалось проверить подключение</string>
+    <string name="detail_initial">Galaxy DIAG использует root-доступ для настройки подключения к измерениям.</string>
+    <string name="detail_disable_failed">Не удалось отозвать разрешение DIAG. MPSS всё ещё подключён.</string>
+    <string name="detail_enable_failed">Не удалось применить разрешение DIAG. Нажмите «Подробнее», чтобы посмотреть результат.</string>
+    <string name="detail_open">Откройте NSG, чтобы начать измерения.</string>
+    <string name="detail_closed">Нажмите «Открыть NSG», чтобы применить разрешение DIAG.</string>
+    <string name="detail_partial">Доступна только одна конечная точка MPSS. Попробуйте снова.</string>
+    <string name="detail_unknown">Проверьте разрешения в менеджере root-доступа.</string>
+    <string name="badge_open">Подключено</string>
+    <string name="badge_closed">ВЫКЛ</string>
+    <string name="badge_partial">Частично</string>
+    <string name="badge_unknown">Требует внимания</string>
+    <string name="last_checked">"Последняя проверка  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">Galaxy DIAG использует root-доступ для настройки DIAG-подключения на устройствах Galaxy.\n\nПеред первым использованием предоставьте Galaxy DIAG root-доступ в KernelSU или другом менеджере root. Приложение не работает в фоне и не отправляет периодические сетевые запросы. Если Samsung отзовёт разрешение DIAG, его можно применить повторно.</string>
+    <string name="appearance">Оформление</string>
+    <string name="appearance_system">Системное</string>
+    <string name="appearance_light">Светлая</string>
+    <string name="appearance_dark">Тёмная</string>
+    <string name="disable_title">Отозвать разрешение DIAG?</string>
+    <string name="disable_message">Это остановит измерения модема в NSG и других приложениях, а также отключит «Применять при загрузке».</string>
+    <string name="details_title">Сведения о подключении</string>
+    <string name="nsg_missing">NSG не установлен.</string>
+    <string name="nsg_unavailable">Не удалось открыть NSG.</string>
+    <string name="revoke">Отозвать</string>
+    <string name="close">Закрыть</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+
+    <string name="root_required">Предоставьте Galaxy DIAG root-доступ в KernelSU или другом менеджере root, затем нажмите «Применить снова».</string>
+    <string name="root_execution_failed">Не удалось выполнить команду: %1$s</string>
+    <string name="measurement_open">MPSS подключён. Можно начинать измерения в NSG.</string>
+    <string name="measurement_closed">Нет доступных конечных точек MPSS.</string>
+    <string name="measurement_partial">Доступна только одна конечная точка MPSS.</string>
+    <string name="measurement_unknown">Не удалось определить состояние подключения MPSS.</string>
+    <string name="diag_revoked">Разрешение DIAG отозвано.</string>
+    <string name="phone_service_unavailable">Телефонная служба Samsung недоступна.\n%1$s</string>
+    <string name="ril_result">Результат запроса конфигурации: %1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\nПроверьте root-доступ и состояние устройства.\n%2$s</string>
+</resources>

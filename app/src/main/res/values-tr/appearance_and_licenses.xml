@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="material_you">Material You</string>
+    <string name="material_you_description">Uygulama renklerini duvar kağıdınıza göre ayarlayın (kapalıyken varsayılan mavi tema kullanılır)</string>
+    <string name="material_you_unavailable">Bu cihazda desteklenmiyor; varsayılan mavi tema kullanılıyor</string>
+    <string name="license_summary">Bu uygulama ve kitaplıkları (%1$d)</string>
+    <string name="license_copied">Kopyalandı</string>
+    <string name="license_app_section">Bu uygulama</string>
+    <string name="license_libraries_section">Açık kaynaklı kitaplıklar</string>
+    <string name="legal_license_text">Lisans</string>
+    <string name="legal_notices">Atıflar</string>
+    <string name="legal_reference_only">Yalnızca API referansı · pakete dahil değil</string>
+</resources>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_unsupported">Bu cihaz desteklenmiyor</string>
+    <string name="licenses">Açık kaynak lisansları</string>
+    <string name="device_checking">One UI sürümü kontrol ediliyor…</string>
+    <string name="device_unknown">One UI sürümü kontrol edilemedi.</string>
+    <string name="device_retry">Tekrar dene</string>
+
+    <string name="about_app">Bu uygulama hakkında</string>
+    <string name="main_subtitle">Modem ölçümleri için bağlantı kurulumu</string>
+    <string name="open_nsg">NSG uygulamasını aç</string>
+    <string name="reapply">Yeniden uygula</string>
+    <string name="check_status">Durumu kontrol et</string>
+    <string name="view_details">Ayrıntıları görüntüle</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">Otomasyon</string>
+    <string name="auto_boot_description">Cihaz açıldığında otomatik olarak uygula</string>
+    <string name="auto_boot_title">Başlangıçta uygula</string>
+    <string name="auto_boot_subtitle">Cihaz açıldıktan sonra bir kez uygula</string>
+    <string name="auto_apply_note">Uygulamayı açtığınızda DIAG izni de otomatik olarak uygulanır.</string>
+    <string name="other">Diğer</string>
+    <string name="revoke_diag">DIAG iznini geri al</string>
+
+    <string name="badge_checking">Kontrol ediliyor</string>
+    <string name="title_checking">Bağlantı kontrol ediliyor</string>
+    <string name="title_disconnecting">Bağlantı kesiliyor</string>
+    <string name="title_preparing">Bağlantı hazırlanıyor</string>
+    <string name="detail_running">Bu işlem birkaç saniye sürebilir.</string>
+    <string name="badge_running">İşleniyor</string>
+
+    <string name="title_open">Ölçüm için hazır</string>
+    <string name="title_closed">Bağlantı kapalı</string>
+    <string name="title_partial">Kısmen bağlı</string>
+    <string name="title_initial">Bağlantıyı kur</string>
+    <string name="title_unknown">Bağlantı doğrulanamadı</string>
+    <string name="detail_initial">Galaxy DIAG, ölçümler için bağlantıyı kurmak üzere root erişimi kullanır.</string>
+    <string name="detail_disable_failed">DIAG izni geri alınamadı. MPSS hâlâ bağlı.</string>
+    <string name="detail_enable_failed">DIAG izni uygulanamadı. Sonucu görmek için “Ayrıntıları görüntüle” seçeneğine dokunun.</string>
+    <string name="detail_open">Ölçüme başlamak için NSG uygulamasını açın.</string>
+    <string name="detail_closed">DIAG iznini uygulamak için “NSG uygulamasını aç” seçeneğine dokunun.</string>
+    <string name="detail_partial">Yalnızca bir MPSS uç noktası kullanılabilir durumda. Tekrar deneyin.</string>
+    <string name="detail_unknown">Root yöneticinizdeki izinleri kontrol edin.</string>
+    <string name="badge_open">Bağlı</string>
+    <string name="badge_closed">KAPALI</string>
+    <string name="badge_partial">Kısmi</string>
+    <string name="badge_unknown">Dikkat gerekiyor</string>
+    <string name="last_checked">"Son kontrol  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">Galaxy DIAG, Galaxy cihazlarda DIAG bağlantısı kurmak için root erişimi kullanır.\n\nİlk kullanımdan önce KernelSU veya başka bir root yöneticisinde Galaxy DIAG uygulamasına root erişimi verin. Uygulama arka planda çalışmaya devam etmez ve düzenli ağ istekleri göndermez. Samsung DIAG iznini geri alırsa yeniden uygulayabilirsiniz.</string>
+    <string name="appearance">Görünüm</string>
+    <string name="appearance_system">Sistem varsayılanı</string>
+    <string name="appearance_light">Açık</string>
+    <string name="appearance_dark">Koyu</string>
+    <string name="disable_title">DIAG izni geri alınsın mı?</string>
+    <string name="disable_message">Bu işlem NSG ve diğer uygulamalardaki modem ölçümlerini durdurur ve “Başlangıçta uygula” seçeneğini kapatır.</string>
+    <string name="details_title">Bağlantı ayrıntıları</string>
+    <string name="nsg_missing">NSG yüklü değil.</string>
+    <string name="nsg_unavailable">NSG açılamadı.</string>
+    <string name="revoke">Geri al</string>
+    <string name="close">Kapat</string>
+    <string name="cancel">İptal</string>
+    <string name="ok">Tamam</string>
+
+    <string name="root_required">KernelSU veya başka bir root yöneticisinde Galaxy DIAG uygulamasına root erişimi verin, ardından Yeniden uygula seçeneğine dokunun.</string>
+    <string name="root_execution_failed">Komut çalıştırılamadı: %1$s</string>
+    <string name="measurement_open">MPSS bağlı. NSG içinde ölçüme başlayabilirsiniz.</string>
+    <string name="measurement_closed">Kullanılabilir MPSS uç noktası yok.</string>
+    <string name="measurement_partial">Yalnızca bir MPSS uç noktası kullanılabilir.</string>
+    <string name="measurement_unknown">MPSS bağlantı durumu belirlenemedi.</string>
+    <string name="diag_revoked">DIAG izni geri alındı.</string>
+    <string name="phone_service_unavailable">Samsung telefon hizmeti kullanılamıyor.\n%1$s</string>
+    <string name="ril_result">Yapılandırma isteği sonucu: %1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\nRoot erişimini ve cihaz durumunu kontrol edin.\n%2$s</string>
+</resources>

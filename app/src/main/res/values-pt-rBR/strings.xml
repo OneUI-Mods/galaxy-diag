@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_unsupported">Este dispositivo não é compatível</string>
+    <string name="licenses">Licenças de código aberto</string>
+    <string name="device_checking">Verificando a versão da One UI…</string>
+    <string name="device_unknown">Não foi possível verificar a versão da One UI.</string>
+    <string name="device_retry">Tentar novamente</string>
+
+    <string name="about_app">Sobre este app</string>
+    <string name="main_subtitle">Configuração de conexão para medições de modem</string>
+    <string name="open_nsg">Abrir NSG</string>
+    <string name="reapply">Reaplicar</string>
+    <string name="check_status">Verificar status</string>
+    <string name="view_details">Ver detalhes</string>
+    <string name="version_footer">"Galaxy DIAG  ·  %1$s"</string>
+
+    <string name="automation">Automação</string>
+    <string name="auto_boot_description">Aplicar automaticamente quando o dispositivo iniciar</string>
+    <string name="auto_boot_title">Aplicar na inicialização</string>
+    <string name="auto_boot_subtitle">Aplicar uma vez após o início do dispositivo</string>
+    <string name="auto_apply_note">A permissão DIAG também é aplicada automaticamente ao abrir o app.</string>
+    <string name="other">Outros</string>
+    <string name="revoke_diag">Revogar permissão DIAG</string>
+
+    <string name="badge_checking">Verificando</string>
+    <string name="title_checking">Verificando a conexão</string>
+    <string name="title_disconnecting">Desconectando</string>
+    <string name="title_preparing">Preparando a conexão</string>
+    <string name="detail_running">Isso pode levar alguns segundos.</string>
+    <string name="badge_running">Processando</string>
+
+    <string name="title_open">Pronto para medição</string>
+    <string name="title_closed">Conexão desativada</string>
+    <string name="title_partial">Parcialmente conectado</string>
+    <string name="title_initial">Configurar a conexão</string>
+    <string name="title_unknown">Não foi possível verificar a conexão</string>
+    <string name="detail_initial">O Galaxy DIAG usa acesso root para configurar a conexão de medições.</string>
+    <string name="detail_disable_failed">Não foi possível revogar a permissão DIAG. O MPSS ainda está conectado.</string>
+    <string name="detail_enable_failed">Não foi possível aplicar a permissão DIAG. Toque em “Ver detalhes” para ver o resultado.</string>
+    <string name="detail_open">Abra o NSG para iniciar as medições.</string>
+    <string name="detail_closed">Toque em “Abrir NSG” para aplicar a permissão DIAG.</string>
+    <string name="detail_partial">Apenas um endpoint MPSS permanece disponível. Tente novamente.</string>
+    <string name="detail_unknown">Verifique as permissões no gerenciador de root.</string>
+    <string name="badge_open">Conectado</string>
+    <string name="badge_closed">DESL.</string>
+    <string name="badge_partial">Parcial</string>
+    <string name="badge_unknown">Requer atenção</string>
+    <string name="last_checked">"Última verificação  %1$s"</string>
+
+    <string name="about_title">Galaxy DIAG %1$s</string>
+    <string name="about_message">O Galaxy DIAG usa acesso root para configurar uma conexão DIAG em dispositivos Galaxy.\n\nAntes do primeiro uso, conceda acesso root ao Galaxy DIAG no KernelSU ou em outro gerenciador de root. O app não permanece em execução em segundo plano nem envia solicitações periódicas de rede. Se a Samsung revogar a permissão DIAG, você poderá reaplicá-la.</string>
+    <string name="appearance">Aparência</string>
+    <string name="appearance_system">Padrão do sistema</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Escuro</string>
+    <string name="disable_title">Revogar permissão DIAG?</string>
+    <string name="disable_message">Isso interromperá as medições de modem no NSG e em outros apps, além de desativar “Aplicar na inicialização”.</string>
+    <string name="details_title">Detalhes da conexão</string>
+    <string name="nsg_missing">O NSG não está instalado.</string>
+    <string name="nsg_unavailable">Não foi possível abrir o NSG.</string>
+    <string name="revoke">Revogar</string>
+    <string name="close">Fechar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
+
+    <string name="root_required">Conceda acesso root ao Galaxy DIAG no KernelSU ou em outro gerenciador de root e toque em Reaplicar.</string>
+    <string name="root_execution_failed">Não foi possível executar o comando: %1$s</string>
+    <string name="measurement_open">O MPSS está conectado. Você pode iniciar as medições no NSG.</string>
+    <string name="measurement_closed">Nenhum endpoint MPSS está disponível.</string>
+    <string name="measurement_partial">Apenas um endpoint MPSS está disponível.</string>
+    <string name="measurement_unknown">Não foi possível determinar o status da conexão MPSS.</string>
+    <string name="diag_revoked">Permissão DIAG revogada.</string>
+    <string name="phone_service_unavailable">O serviço de telefonia da Samsung não está disponível.\n%1$s</string>
+    <string name="ril_result">Resultado da solicitação de configuração: %1$d\n%2$s</string>
+    <string name="root_fallback">%1$s\nVerifique o acesso root e o status do dispositivo.\n%2$s</string>
+</resources>
