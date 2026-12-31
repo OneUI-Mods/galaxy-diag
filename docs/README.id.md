@@ -59,3 +59,9 @@ Galaxy DIAG dirilis di bawah [MIT License](../LICENSE). Laporkan kendala di [Iss
 - [Lingkungan build](build-environment.md)
 
 [Katalog aplikasi OneUI Mods](https://github.com/OneUI-Mods)
+
+## Dukung pengembangan
+
+Jika proyek ini bermanfaat bagi Anda, Anda bisa mendukung pengembangannya melalui [GitHub Sponsors](https://github.com/sponsors/ryuya0124).
+
+[![Dukung pengembangan](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ryuya0124)
